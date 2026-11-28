@@ -1,18 +1,21 @@
 /* ─── branchLeft fonts ────────────────────────────────────────────────────
  * @font-face declarations for the four families the tokens.css `--bl-font-*`
- * stacks name. Files are copied byte-for-byte from the website's live
- * `public/fonts/` (origin/main) — woff2 only (no ttf fallback: every
- * browser this stylesheet targets supports woff2, and shipping both would
- * double the package's font payload for no practical gain here).
+ * stacks name. The latin-subset woff2 files come from the npm packages
+ * @fontsource-variable/syne, @fontsource-variable/space-grotesk,
+ * @fontsource-variable/roboto-mono and @fontsource/ibm-plex-sans, which this
+ * package declares as dependencies (so Dependabot and the SBOM see them);
+ * the build copies each to dist/fonts/<Family>/ (see vite.config.ts). woff2
+ * only (no ttf fallback: every browser this stylesheet targets supports
+ * woff2, and shipping both would double the package's font payload for no
+ * practical gain here).
  *
- * All four are SIL Open Font License 1.1 — the licence text for each family
- * ships alongside its font file (`fonts/<Family>/OFL.txt`), copied from
- * each family's canonical google/fonts OFL.txt.
+ * All four are SIL Open Font License 1.1 — each package's LICENSE ships as
+ * dist/fonts/<Family>/OFL.txt.
  */
 
 @font-face {
   font-family: 'Syne';
-  src: url('./fonts/Syne/Syne-VariableFont_wght.woff2') format('woff2');
+  src: url('@fontsource-variable/syne/files/syne-latin-wght-normal.woff2') format('woff2');
   /* Capped at 500 (the weight the branchLeft wordmark itself uses,
    * `--bl-weight-wordmark`) — Syne gets visibly wider AND visibly heavier
    * as it gets heavier, and nothing in this stylesheet is ruled to ask for
@@ -29,7 +32,8 @@
 
 @font-face {
   font-family: 'Space Grotesk';
-  src: url('./fonts/SpaceGrotesk/SpaceGrotesk-VariableFont_wght.woff2') format('woff2');
+  src: url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2')
+    format('woff2');
   font-weight: 300 700;
   font-style: normal;
   font-display: swap;
@@ -37,7 +41,8 @@
 
 @font-face {
   font-family: 'Roboto Mono';
-  src: url('./fonts/RobotoMono/RobotoMono-VariableFont_wght.woff2') format('woff2');
+  src: url('@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2')
+    format('woff2');
   font-weight: 100 700;
   font-style: normal;
   font-display: swap;
@@ -45,7 +50,8 @@
 
 @font-face {
   font-family: 'Roboto Mono';
-  src: url('./fonts/RobotoMono/RobotoMono-Italic-VariableFont_wght.woff2') format('woff2');
+  src: url('@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-italic.woff2')
+    format('woff2');
   font-weight: 100 700;
   font-style: italic;
   font-display: swap;
@@ -57,7 +63,7 @@
  * for). */
 @font-face {
   font-family: 'IBM Plex Sans';
-  src: url('./fonts/IBMPlexSans/IBMPlexSans-Regular.woff2') format('woff2');
+  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -65,7 +71,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans';
-  src: url('./fonts/IBMPlexSans/IBMPlexSans-Italic.woff2') format('woff2');
+  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-italic.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -73,7 +79,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans';
-  src: url('./fonts/IBMPlexSans/IBMPlexSans-Medium.woff2') format('woff2');
+  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -81,7 +87,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans';
-  src: url('./fonts/IBMPlexSans/IBMPlexSans-SemiBold.woff2') format('woff2');
+  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;

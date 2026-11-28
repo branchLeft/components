@@ -1,19 +1,40 @@
 import type { Plugin } from 'vite';
 import path from 'path';
 import fs from 'fs';
+import { createRequire } from 'module';
+
+export interface FontFile {
+  /**
+   * Where the file is written, relative to `dist/fonts/` — `<Family>/<File>.woff2`.
+   * This is the public `./fonts/*` export's contract (the website imports files by
+   * these paths), so it does not follow the font package's own file names.
+   */
+  dest: string;
+  /**
+   * The file inside its npm font package, as a module specifier, e.g.
+   * `@fontsource-variable/syne/files/syne-latin-wght-normal.woff2`. The font
+   * package is a declared dependency, so Dependabot and the SBOM track it.
+   */
+  source: string;
+}
 
 export interface ExtractFontsOptions {
-  /** Absolute directory holding one sub-directory per font family. */
-  fontsDir: string;
   /**
-   * The brand's font files, relative to `fontsDir`, in the exact order their
-   * @font-face rules are declared in the brand's fonts.css. The plugin relies
-   * on that order to match each base64 data URI Vite produces back to the real
-   * source file it came from.
+   * The brand's font files, in the exact order their @font-face rules are
+   * declared in the brand's fonts.css. The plugin relies on that order to match
+   * each base64 data URI Vite produces back to the real file it came from.
    */
-  fontFiles: readonly string[];
+  fonts: readonly FontFile[];
   /** The stylesheet Vite writes to the output dir, e.g. `branchleft.css`. */
   cssName: string;
+  /** Directory the `source` specifiers resolve from: the brand package root. */
+  resolveFrom: string;
+}
+
+/** The module specifier's package name: `@scope/name` or `name`. */
+function packageName(specifier: string): string {
+  const parts = specifier.split('/');
+  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : (parts[0] ?? specifier);
 }
 
 /**
@@ -31,17 +52,31 @@ export interface ExtractFontsOptions {
  * never change between releases — so an unrelated colour/spacing tweak
  * only touches the stylesheet, never re-fetches untouched font bytes.
  *
- * Every family is SIL OFL 1.1: its licence text ships alongside the woff2 it
- * covers, in the same dist/fonts/<Family>/ directory. The licence list is
- * derived from `fontFiles`, so a new family can't be added to one list and
- * forgotten in the other. Copied here (not left to package.json's
- * `files: ["dist"]` alone to discover) so a missing source file fails the
- * build loudly instead of silently shipping a font with no licence text.
+ * The font bytes come from the npm font packages the brand package declares
+ * (never from a committed copy), resolved through Node's module resolution.
+ * Every family is SIL OFL 1.1: its package's LICENSE ships alongside the woff2
+ * it covers, as dist/fonts/<Family>/OFL.txt. The licence list is derived from
+ * `fonts`, so a new family can't be added to one list and forgotten in the
+ * other, and a family drawn from two packages fails the build. Copied here
+ * (not left to package.json's `files: ["dist"]` alone to discover) so a
+ * missing file fails the build loudly instead of silently shipping a font with
+ * no licence text.
  */
-export function extractFontsPlugin({ fontsDir, fontFiles, cssName }: ExtractFontsOptions): Plugin {
-  const licenceFiles = Array.from(
-    new Set(fontFiles.map((relativePath) => path.dirname(relativePath) + '/OFL.txt'))
-  );
+export function extractFontsPlugin({ fonts, cssName, resolveFrom }: ExtractFontsOptions): Plugin {
+  const resolve = createRequire(path.join(resolveFrom, 'package.json')).resolve;
+
+  const licencePackageByDir = new Map<string, string>();
+  for (const { dest, source } of fonts) {
+    const dir = path.dirname(dest);
+    const pkg = packageName(source);
+    const seen = licencePackageByDir.get(dir);
+    if (seen !== undefined && seen !== pkg) {
+      throw new Error(
+        `extractFontsPlugin: dist/fonts/${dir} draws on both ${seen} and ${pkg} — one family directory, one font package, so its OFL.txt is unambiguous.`
+      );
+    }
+    licencePackageByDir.set(dir, pkg);
+  }
 
   return {
     name: `${path.parse(cssName).name}-extract-fonts`,
@@ -61,31 +96,31 @@ export function extractFontsPlugin({ fontsDir, fontFiles, cssName }: ExtractFont
       let index = 0;
       const original = fs.readFileSync(cssPath, 'utf8');
       const rewritten = original.replace(/url\(data:font\/woff2;base64,[^)]*\)/g, () => {
-        const relativePath = fontFiles[index];
+        const font = fonts[index];
         index += 1;
-        if (!relativePath) {
+        if (!font) {
           throw new Error(
-            `extractFontsPlugin found more inlined fonts in the built CSS than FONT_FILES lists (expected ${fontFiles.length}) — fonts.css likely gained a @font-face rule that FONT_FILES wasn't updated to match.`
+            `extractFontsPlugin found more inlined fonts in the built CSS than FONT_FILES lists (expected ${fonts.length}) — fonts.css likely gained a @font-face rule that FONT_FILES wasn't updated to match.`
           );
         }
-        const destPath = path.join(outDir, 'fonts', relativePath);
+        const destPath = path.join(outDir, 'fonts', font.dest);
         fs.mkdirSync(path.dirname(destPath), { recursive: true });
-        fs.copyFileSync(path.join(fontsDir, relativePath), destPath);
-        return `url('./fonts/${relativePath}')`;
+        fs.copyFileSync(resolve(font.source), destPath);
+        return `url('./fonts/${font.dest}')`;
       });
 
-      if (index !== fontFiles.length) {
+      if (index !== fonts.length) {
         throw new Error(
-          `extractFontsPlugin found ${index} inlined fonts in the built CSS but FONT_FILES lists ${fontFiles.length} — one of fonts.css's @font-face rules stopped matching FONT_FILES's order.`
+          `extractFontsPlugin found ${index} inlined fonts in the built CSS but FONT_FILES lists ${fonts.length} — one of fonts.css's @font-face rules stopped matching FONT_FILES's order.`
         );
       }
 
       fs.writeFileSync(cssPath, rewritten);
 
-      for (const relativePath of licenceFiles) {
-        const destPath = path.join(outDir, 'fonts', relativePath);
+      for (const [dir, pkg] of licencePackageByDir) {
+        const destPath = path.join(outDir, 'fonts', dir, 'OFL.txt');
         fs.mkdirSync(path.dirname(destPath), { recursive: true });
-        fs.copyFileSync(path.join(fontsDir, relativePath), destPath);
+        fs.copyFileSync(resolve(`${pkg}/LICENSE`), destPath);
       }
     },
   };

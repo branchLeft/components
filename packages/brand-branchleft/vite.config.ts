@@ -1,29 +1,53 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { extractFontsPlugin } from '../build-fonts/src/extractFontsPlugin';
+import { extractFontsPlugin, type FontFile } from '../build-fonts/src/extractFontsPlugin';
 import path from 'path';
 
 // The four font families this package ships (see fonts.css), in the exact
 // order their @font-face rules declare them there — `extractFontsPlugin`
 // below relies on that order to match each base64 data URI Vite produces
 // back to the real source file it came from.
-const FONT_FILES = [
-  'Syne/Syne-VariableFont_wght.woff2',
-  'SpaceGrotesk/SpaceGrotesk-VariableFont_wght.woff2',
-  'RobotoMono/RobotoMono-VariableFont_wght.woff2',
-  'RobotoMono/RobotoMono-Italic-VariableFont_wght.woff2',
-  'IBMPlexSans/IBMPlexSans-Regular.woff2',
-  'IBMPlexSans/IBMPlexSans-Italic.woff2',
-  'IBMPlexSans/IBMPlexSans-Medium.woff2',
-  'IBMPlexSans/IBMPlexSans-SemiBold.woff2',
+const FONT_FILES: FontFile[] = [
+  {
+    dest: 'Syne/Syne-VariableFont_wght.woff2',
+    source: '@fontsource-variable/syne/files/syne-latin-wght-normal.woff2',
+  },
+  {
+    dest: 'SpaceGrotesk/SpaceGrotesk-VariableFont_wght.woff2',
+    source: '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2',
+  },
+  {
+    dest: 'RobotoMono/RobotoMono-VariableFont_wght.woff2',
+    source: '@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2',
+  },
+  {
+    dest: 'RobotoMono/RobotoMono-Italic-VariableFont_wght.woff2',
+    source: '@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-italic.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-Regular.woff2',
+    source: '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-Italic.woff2',
+    source: '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-italic.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-Medium.woff2',
+    source: '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-SemiBold.woff2',
+    source: '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2',
+  },
 ];
 
 export default defineConfig({
   plugins: [
     react(),
     extractFontsPlugin({
-      fontsDir: path.resolve(__dirname, 'src/styles/fonts'),
-      fontFiles: FONT_FILES,
+      fonts: FONT_FILES,
+      resolveFrom: __dirname,
       cssName: 'branchleft.css',
     }),
   ],
