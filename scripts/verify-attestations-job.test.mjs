@@ -1,10 +1,6 @@
-// Holds the CI job that verifies the signed build attestation of every locked
-// @branchleft package to what it must be: present, pinned to a commit SHA with
-// a version comment, running with exactly `contents: read` and
-// `packages: read`, and scanning the whole workspace.
-//
-// The check is a function of the workflow text, so each control is proven by
-// handing it a copy with that control broken and requiring a named problem.
+// Holds the attestation-verify CI job to its contract: pinned to a commit SHA,
+// exactly `contents: read` and `packages: read`. Each control is proven by a
+// broken copy that must fail.
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';

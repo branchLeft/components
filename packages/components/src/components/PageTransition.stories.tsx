@@ -10,14 +10,8 @@ const meta = {
   },
   tags: ['autodocs'],
   argTypes: {
-    // A JSX fixture, not meant for interactive editing — the Controls
-    // addon's default JSON-tree renderer for a non-primitive value also
-    // fails color-contrast in both themes. Overriding the type/default
-    // columns to plain text avoids that renderer entirely; disabling the
-    // row outright (`table.disable`) isn't an option here — `children` is
-    // this component's only prop, so an empty Args table falls back to
-    // Storybook's own "couldn't be auto-generated" notice, which has the
-    // same colour-contrast bug.
+    // JSX fixture, not for editing. Plain-text type/default columns avoid the
+    // Controls JSON renderer, which fails colour contrast.
     children: {
       control: false,
       table: { type: { summary: 'ReactNode' }, defaultValue: { summary: undefined } },
@@ -34,12 +28,7 @@ const demoDecorator: Decorator = (Story) => (
   </div>
 );
 
-/**
- * Fades and slides page content in on mount (re-select this story in the
- * sidebar to replay it). The dashed box is Storybook-only, demonstrating
- * the `flex: 1` layout consumers typically want — see the `bl-page-transition`
- * class hook.
- */
+/** Fades page content in on mount; re-select to replay. The dashed box is Storybook-only. */
 export const Default: Story = {
   args: {
     children: <p>Page content fades and slides up on mount.</p>,

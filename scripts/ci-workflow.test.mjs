@@ -1,11 +1,5 @@
-// Reads the real setup composite, .github/actions/setup-pnpm-node/action.yml, and
-// the workflows that call it. It asserts that the Playwright steps stay
-// resilient to a runner-network fault on apt: the browser cache is SHA-pinned
-// and keyed on the locked version, and the system-dependency and browser
-// installs each carry a bounded retry that fails closed. The ci job turns them
-// on; the deploy and publish jobs do not. This reads the file text (no YAML
-// parser), so it checks the shape the steps are written in, not that GitHub
-// runs them.
+// Asserts the Playwright install steps in the setup composite and its callers
+// keep bounded, fail-closed retries. Reads file text, not a YAML parser.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
