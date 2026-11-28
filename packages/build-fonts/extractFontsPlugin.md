@@ -24,4 +24,4 @@ other, and a family drawn from two packages fails the build. Copied here
 missing file fails the build loudly instead of silently shipping a font with
 no licence text.
 
-A family can be several files (a latin subset plus supplements, each declared with its own `unicode-range`); they share one directory and one package.
+A font can instead be vendored: give `source` as an absolute path, and the family's `OFL.txt` beside it is shipped. A family can be several files (a latin subset plus supplements, each declared with its own `unicode-range`); they share one directory and one package.

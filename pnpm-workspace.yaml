@@ -3,8 +3,6 @@ packages:
 
 allowBuilds:
   esbuild: false
-  # Its postinstall only sends IBM telemetry; the font files need no build step.
-  '@ibm/plex-sans': false
 
 # minimumReleaseAge blocks installing packages published within the cooldown window;
 # exempt the whole @branchleft scope since those are first-party releases from this org, not

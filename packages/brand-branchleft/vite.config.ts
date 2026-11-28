@@ -1,100 +1,32 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { extractFontsPlugin, type FontFile } from '../build-fonts/src/extractFontsPlugin';
+import { extractFontsPlugin } from '../build-fonts/src/extractFontsPlugin';
 import path from 'path';
 
 // The four font families this package ships (see fonts.css), in the exact
 // order their @font-face rules declare them there — `extractFontsPlugin`
 // below relies on that order to match each base64 data URI Vite produces
 // back to the real source file it came from.
-const FONT_FILES: FontFile[] = [
-  {
-    dest: 'Syne/Syne-VariableFont_wght-latin-ext.woff2',
-    source: '@fontsource-variable/syne/files/syne-latin-ext-wght-normal.woff2',
-  },
-  {
-    dest: 'Syne/Syne-VariableFont_wght.woff2',
-    source: '@fontsource-variable/syne/files/syne-latin-wght-normal.woff2',
-  },
-  {
-    dest: 'SpaceGrotesk/SpaceGrotesk-VariableFont_wght-latin-ext.woff2',
-    source: '@fontsource-variable/space-grotesk/files/space-grotesk-latin-ext-wght-normal.woff2',
-  },
-  {
-    dest: 'SpaceGrotesk/SpaceGrotesk-VariableFont_wght.woff2',
-    source: '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2',
-  },
-  {
-    dest: 'RobotoMono/RobotoMono-VariableFont_wght-latin-ext.woff2',
-    source: '@fontsource-variable/roboto-mono/files/roboto-mono-latin-ext-wght-normal.woff2',
-  },
-  {
-    dest: 'RobotoMono/RobotoMono-VariableFont_wght.woff2',
-    source: '@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2',
-  },
-  {
-    dest: 'RobotoMono/RobotoMono-Italic-VariableFont_wght-latin-ext.woff2',
-    source: '@fontsource-variable/roboto-mono/files/roboto-mono-latin-ext-wght-italic.woff2',
-  },
-  {
-    dest: 'RobotoMono/RobotoMono-Italic-VariableFont_wght.woff2',
-    source: '@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-italic.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-Regular-Complete.woff2',
-    source: '@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Regular.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-Regular-Pi.woff2',
-    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Regular-Pi.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-Regular.woff2',
-    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Regular-Latin1.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-Italic-Complete.woff2',
-    source: '@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Italic.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-Italic-Pi.woff2',
-    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Italic-Pi.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-Italic.woff2',
-    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Italic-Latin1.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-Medium-Complete.woff2',
-    source: '@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Medium.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-Medium-Pi.woff2',
-    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Medium-Pi.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-Medium.woff2',
-    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Medium-Latin1.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-SemiBold-Complete.woff2',
-    source: '@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-SemiBold.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-SemiBold-Pi.woff2',
-    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-SemiBold-Pi.woff2',
-  },
-  {
-    dest: 'IBMPlexSans/IBMPlexSans-SemiBold.woff2',
-    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-SemiBold-Latin1.woff2',
-  },
+const FONT_FILES = [
+  'Syne/Syne-VariableFont_wght.woff2',
+  'SpaceGrotesk/SpaceGrotesk-VariableFont_wght.woff2',
+  'RobotoMono/RobotoMono-VariableFont_wght.woff2',
+  'RobotoMono/RobotoMono-Italic-VariableFont_wght.woff2',
+  'IBMPlexSans/IBMPlexSans-Regular.woff2',
+  'IBMPlexSans/IBMPlexSans-Italic.woff2',
+  'IBMPlexSans/IBMPlexSans-Medium.woff2',
+  'IBMPlexSans/IBMPlexSans-SemiBold.woff2',
 ];
 
 export default defineConfig({
   plugins: [
     react(),
     extractFontsPlugin({
-      fonts: FONT_FILES,
+      // Vendored copies (not npm packages): see vite.config.md for why.
+      fonts: FONT_FILES.map((relativePath) => ({
+        dest: relativePath,
+        source: path.resolve(__dirname, 'src/styles/fonts', relativePath),
+      })),
       resolveFrom: __dirname,
       cssName: 'branchleft.css',
     }),

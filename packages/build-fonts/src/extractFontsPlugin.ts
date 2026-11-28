@@ -12,8 +12,9 @@ export interface FontFile {
   dest: string;
   /**
    * The file inside its npm font package, as a module specifier, e.g.
-   * `@fontsource-variable/syne/files/syne-latin-wght-normal.woff2`. The font
+   * `@fontsource-variable/jost/files/jost-latin-wght-normal.woff2`. The font
    * package is a declared dependency, so Dependabot and the SBOM track it.
+   * An absolute path instead names a vendored copy, whose `OFL.txt` sits beside it.
    */
   source: string;
 }
@@ -57,17 +58,22 @@ export function resolveLicence(resolve: (specifier: string) => string, pkg: stri
 export function extractFontsPlugin({ fonts, cssName, resolveFrom }: ExtractFontsOptions): Plugin {
   const resolve = createRequire(path.join(resolveFrom, 'package.json')).resolve;
 
-  const licencePackageByDir = new Map<string, string>();
+  const sourcePath = (source: string): string =>
+    path.isAbsolute(source) ? source : resolve(source);
+
+  const licenceByDir = new Map<string, string>();
   for (const { dest, source } of fonts) {
     const dir = path.dirname(dest);
-    const pkg = packageName(source);
-    const seen = licencePackageByDir.get(dir);
-    if (seen !== undefined && seen !== pkg) {
+    const licence = path.isAbsolute(source)
+      ? path.join(path.dirname(source), 'OFL.txt')
+      : resolveLicence(resolve, packageName(source));
+    const seen = licenceByDir.get(dir);
+    if (seen !== undefined && seen !== licence) {
       throw new Error(
-        `extractFontsPlugin: dist/fonts/${dir} draws on both ${seen} and ${pkg} — one family directory, one font package, so its OFL.txt is unambiguous.`
+        `extractFontsPlugin: dist/fonts/${dir} draws on both ${seen} and ${licence} — one family directory, one licence file, so its OFL.txt is unambiguous.`
       );
     }
-    licencePackageByDir.set(dir, pkg);
+    licenceByDir.set(dir, licence);
   }
 
   return {
@@ -97,7 +103,7 @@ export function extractFontsPlugin({ fonts, cssName, resolveFrom }: ExtractFonts
         }
         const destPath = path.join(outDir, 'fonts', font.dest);
         fs.mkdirSync(path.dirname(destPath), { recursive: true });
-        fs.copyFileSync(resolve(font.source), destPath);
+        fs.copyFileSync(sourcePath(font.source), destPath);
         return `url('./fonts/${font.dest}')`;
       });
 
@@ -109,10 +115,10 @@ export function extractFontsPlugin({ fonts, cssName, resolveFrom }: ExtractFonts
 
       fs.writeFileSync(cssPath, rewritten);
 
-      for (const [dir, pkg] of licencePackageByDir) {
+      for (const [dir, licence] of licenceByDir) {
         const destPath = path.join(outDir, 'fonts', dir, 'OFL.txt');
         fs.mkdirSync(path.dirname(destPath), { recursive: true });
-        fs.copyFileSync(resolveLicence(resolve, pkg), destPath);
+        fs.copyFileSync(licence, destPath);
       }
     },
   };

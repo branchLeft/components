@@ -122,18 +122,6 @@ importers:
 
   packages/brand-branchleft:
     dependencies:
-      '@fontsource-variable/roboto-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/space-grotesk':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource-variable/syne':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@ibm/plex-sans':
-        specifier: ^2.0.0
-        version: 2.0.0
       react:
         specifier: ^18.2.0 || ^19.0.0
         version: 18.3.1
@@ -699,15 +687,6 @@ packages:
   '@fontsource-variable/jost@5.3.0':
     resolution: {integrity: sha512-9FS8iBMJnfyPqQOi9dfMjSwYBIWd0kBD3/jl8VvtbIMY2pK+CSp3oAaTLS1V60rDoM7AfyPvuT+IUfJfGeCTKg==}
 
-  '@fontsource-variable/roboto-mono@5.3.0':
-    resolution: {integrity: sha512-h5r+KY/6qy8JEOj33JgcrFO81YAnvrc1EAwMpl/EPJLb2OIvOy0/jmB5M7qs7x/uXk5JUP5Ux4LrkeOK7faHkQ==}
-
-  '@fontsource-variable/space-grotesk@5.3.0':
-    resolution: {integrity: sha512-2IxmvfB08i9vnGB3Ym/AXvhRE+8XOjWMXIyDum03c+tPwH0FUoMNQfGpU8NXPxjbws0Vvss3AH0Zqt4oJBBAdw==}
-
-  '@fontsource-variable/syne@5.3.0':
-    resolution: {integrity: sha512-GUNH65fUfWHQcX7bO0BGgScE465gawpTId45aDfhHcVj/upbb6b+2d++5keKP128vK8+LtE4dvLkKTsxoh7TwA==}
-
   '@fontsource/courier-prime@5.3.0':
     resolution: {integrity: sha512-KIi1k4VG1Wv+/CGpb1AUpLkUuOAQA6zmvthqxOZGN0AV8BEgQgbK7qAtquv14zsBJAY1bb5BHIEbWVFLgENh0w==}
 
@@ -730,13 +709,6 @@ packages:
   '@humanwhocodes/retry@0.4.3':
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
-
-  '@ibm/plex-sans@2.0.0':
-    resolution: {integrity: sha512-iGvuyYd1nBw5ojlspC+uMKvQNd1rlbPR4LX9bzn6KsnXULPemANYmHyZPlrDGDBWaJb84crU/A4rNoH5dl3/Wg==}
-
-  '@ibm/telemetry-js@1.12.0':
-    resolution: {integrity: sha512-tNgmk2k8loNDTnPInlu7yMP9YOCr9UMwSnXN7SCEsGIV8xHfTawhXlDnp1PV0Lbv+2GoLQKSgkShlJeGPi4jTg==}
-    hasBin: true
 
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
@@ -3534,12 +3506,6 @@ snapshots:
 
   '@fontsource-variable/jost@5.3.0': {}
 
-  '@fontsource-variable/roboto-mono@5.3.0': {}
-
-  '@fontsource-variable/space-grotesk@5.3.0': {}
-
-  '@fontsource-variable/syne@5.3.0': {}
-
   '@fontsource/courier-prime@5.3.0': {}
 
   '@humanfs/core@0.19.2':
@@ -3557,12 +3523,6 @@ snapshots:
   '@humanwhocodes/module-importer@1.0.1': {}
 
   '@humanwhocodes/retry@0.4.3': {}
-
-  '@ibm/plex-sans@2.0.0':
-    dependencies:
-      '@ibm/telemetry-js': 1.12.0
-
-  '@ibm/telemetry-js@1.12.0': {}
 
   '@isaacs/cliui@8.0.2':
     dependencies:
