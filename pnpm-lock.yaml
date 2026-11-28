@@ -115,7 +115,7 @@ importers:
         version: 6.4.3(@types/node@26.6.6)(yaml@2.9.1)
       vitest:
         specifier: ~5.1.1
-        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
+        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
       vitest-axe:
         specifier: 0.1.0
         version: 0.1.0(vitest@5.1.1)
@@ -161,7 +161,7 @@ importers:
         version: 6.4.3(@types/node@26.6.6)(yaml@2.9.1)
       vitest:
         specifier: ~5.1.1
-        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
+        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
       vitest-axe:
         specifier: 0.1.0
         version: 0.1.0(vitest@5.1.1)
@@ -207,7 +207,7 @@ importers:
         version: 6.4.3(@types/node@26.6.6)(yaml@2.9.1)
       vitest:
         specifier: ~5.1.1
-        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
+        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
       vitest-axe:
         specifier: 0.1.0
         version: 0.1.0(vitest@5.1.1)
@@ -246,8 +246,8 @@ importers:
         specifier: ^5.2.0
         version: 5.2.0(supports-color@7.2.0)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
       '@vitest/coverage-v8':
-        specifier: ~5.1.1
-        version: 5.1.2(vitest@5.1.1)
+        specifier: 5.1.1
+        version: 5.1.1(vitest@5.1.1)
       framer-motion:
         specifier: ^14.14.0
         version: 14.14.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -265,7 +265,7 @@ importers:
         version: 6.4.3(@types/node@26.6.6)(yaml@2.9.1)
       vitest:
         specifier: ~5.1.1
-        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
+        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
       vitest-axe:
         specifier: 0.1.0
         version: 0.1.0(vitest@5.1.1)
@@ -1295,11 +1295,11 @@ packages:
     peerDependencies:
       vite: ^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
 
-  '@vitest/coverage-v8@5.1.2':
-    resolution: {integrity: sha512-VG0JLv0T4kr1fR6QAfe8PTou+Frc4t0u4j+oKgDH3djJpFawzBfGyX14/z56NXoCTNem3OEphzCJhc4DkE62xQ==}
+  '@vitest/coverage-v8@5.1.1':
+    resolution: {integrity: sha512-xL4NkbVx/UqqDHaXSOyvB8qsSoLQ+dVNGR9H2Bh/4ggQtmaPFNPUC9gZQwKZePLOQ6WDcgwXVnPulFW9eCHt0w==}
     peerDependencies:
-      '@vitest/browser': 5.1.2
-      vitest: 5.1.2
+      '@vitest/browser': 5.1.1
+      vitest: 5.1.1
     peerDependenciesMeta:
       '@vitest/browser':
         optional: true
@@ -4206,7 +4206,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/coverage-v8@5.1.2(vitest@5.1.1)':
+  '@vitest/coverage-v8@5.1.1(vitest@5.1.1)':
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
       '@vitest/istanbul-lib-coverage': 2.1.1
@@ -4216,7 +4216,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
+      vitest: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
 
   '@vitest/expect@2.0.5':
     dependencies:
@@ -4266,7 +4266,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
+      vitest: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
 
   '@vitest/utils@2.0.5':
     dependencies:
@@ -6111,9 +6111,9 @@ snapshots:
       dom-accessibility-api: 0.5.16
       lodash-es: 4.18.1
       redent: 3.0.0
-      vitest: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
+      vitest: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
 
-  vitest@5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1)):
+  vitest@5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.1(vite@6.4.3(@types/node@26.6.6)(yaml@2.9.1))
@@ -6131,7 +6131,7 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.6
-      '@vitest/coverage-v8': 5.1.2(vitest@5.1.1)
+      '@vitest/coverage-v8': 5.1.1(vitest@5.1.1)
       '@vitest/ui': 5.1.1(vitest@5.1.1)
       jsdom: 31.0.1
     transitivePeerDependencies:
