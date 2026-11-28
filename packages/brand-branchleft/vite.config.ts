@@ -9,36 +9,84 @@ import path from 'path';
 // back to the real source file it came from.
 const FONT_FILES: FontFile[] = [
   {
+    dest: 'Syne/Syne-VariableFont_wght-latin-ext.woff2',
+    source: '@fontsource-variable/syne/files/syne-latin-ext-wght-normal.woff2',
+  },
+  {
     dest: 'Syne/Syne-VariableFont_wght.woff2',
     source: '@fontsource-variable/syne/files/syne-latin-wght-normal.woff2',
+  },
+  {
+    dest: 'SpaceGrotesk/SpaceGrotesk-VariableFont_wght-latin-ext.woff2',
+    source: '@fontsource-variable/space-grotesk/files/space-grotesk-latin-ext-wght-normal.woff2',
   },
   {
     dest: 'SpaceGrotesk/SpaceGrotesk-VariableFont_wght.woff2',
     source: '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2',
   },
   {
+    dest: 'RobotoMono/RobotoMono-VariableFont_wght-latin-ext.woff2',
+    source: '@fontsource-variable/roboto-mono/files/roboto-mono-latin-ext-wght-normal.woff2',
+  },
+  {
     dest: 'RobotoMono/RobotoMono-VariableFont_wght.woff2',
     source: '@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2',
+  },
+  {
+    dest: 'RobotoMono/RobotoMono-Italic-VariableFont_wght-latin-ext.woff2',
+    source: '@fontsource-variable/roboto-mono/files/roboto-mono-latin-ext-wght-italic.woff2',
   },
   {
     dest: 'RobotoMono/RobotoMono-Italic-VariableFont_wght.woff2',
     source: '@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-italic.woff2',
   },
   {
+    dest: 'IBMPlexSans/IBMPlexSans-Regular-Complete.woff2',
+    source: '@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Regular.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-Regular-Pi.woff2',
+    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Regular-Pi.woff2',
+  },
+  {
     dest: 'IBMPlexSans/IBMPlexSans-Regular.woff2',
-    source: '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2',
+    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Regular-Latin1.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-Italic-Complete.woff2',
+    source: '@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Italic.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-Italic-Pi.woff2',
+    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Italic-Pi.woff2',
   },
   {
     dest: 'IBMPlexSans/IBMPlexSans-Italic.woff2',
-    source: '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-italic.woff2',
+    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Italic-Latin1.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-Medium-Complete.woff2',
+    source: '@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Medium.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-Medium-Pi.woff2',
+    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Medium-Pi.woff2',
   },
   {
     dest: 'IBMPlexSans/IBMPlexSans-Medium.woff2',
-    source: '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2',
+    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Medium-Latin1.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-SemiBold-Complete.woff2',
+    source: '@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-SemiBold.woff2',
+  },
+  {
+    dest: 'IBMPlexSans/IBMPlexSans-SemiBold-Pi.woff2',
+    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-SemiBold-Pi.woff2',
   },
   {
     dest: 'IBMPlexSans/IBMPlexSans-SemiBold.woff2',
-    source: '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2',
+    source: '@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-SemiBold-Latin1.woff2',
   },
 ];
 
