@@ -98,7 +98,7 @@ jobs:
           persist-credentials: false
 
       - name: Verify locked @branchleft packages
-        uses: branchLeft/github-workflows/.github/actions/verify-package-attestations@b1092eafc16f34551fd2fd99328966beceb565e0 # v1.2.5
+        uses: branchLeft/github-workflows/.github/actions/verify-package-attestations@c6eb228a21574bbb754642a4aff70d1817f3e078 # v1.3.3
 
   deploy-storybook:
     name: Deploy Storybook to GitHub Pages
