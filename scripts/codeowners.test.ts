@@ -22,7 +22,13 @@ const TEMPLATE_TAIL: readonly string[] = [
 ];
 
 // Every kept class must have an owned sample, and every released class a free one.
-const OWNED_CLASSES: readonly string[] = ['c1', 'c3', 'c8'];
+const OWNED_CLASSES: readonly string[] = [
+  'workflows',
+  'rules',
+  'publish-gate',
+  'standards',
+  'licence',
+];
 const FREE_CLASSES: readonly string[] = [
   'source',
   'test',
@@ -32,6 +38,8 @@ const FREE_CLASSES: readonly string[] = [
   'probe',
   'lint-config',
   'ci-config',
+  'gate-script',
+  'floors',
   'asset',
   'changeset',
   'install-config',
@@ -115,26 +123,24 @@ describe('CODEOWNERS file shape', () => {
   });
 });
 
-// Sabotage: delete the one line that owns each path of the publish gate and the
-// path must turn free, which proves the line is what owns it (not a later line).
+// Sabotage: delete the one line that owns each path and the path must turn free,
+// which proves the line is what owns it (not a later line). The paths the shared
+// standards lines own (.github/CODEOWNERS, standards.yml, docs-lint.yml) are left
+// out: they are those lines, not a repo line.
 const SABOTAGE: ReadonlyArray<readonly [string, string]> = [
-  ['/scripts/release-plan.mjs', 'scripts/release-plan.mjs'],
-  ['/scripts/peer-bump-safety.mjs', 'scripts/peer-bump-safety.mjs'],
-  ['/scripts/storybook-a11y-check*', 'scripts/storybook-a11y-check.mjs'],
-  ['/scripts/storybook-a11y-check*', 'scripts/storybook-a11y-check.test.mjs'],
-  ['/.pre-commit-config.yaml', '.pre-commit-config.yaml'],
-  ['/eslint.config.js', 'eslint.config.js'],
-  ['/.prettierignore', '.prettierignore'],
-  ['**/.gitignore', '.gitignore'],
-  ['**/vitest.config.*', 'packages/components/vitest.config.ts'],
-  ['**/vitest.config.*', 'packages/brand-branchleft/vitest.config.ts'],
-  ['/test-utils/', 'test-utils/axe-setup.ts'],
-  ['/test-utils/', 'test-utils/localstorage-setup.ts'],
-  ['/scripts/assert-dist*', 'scripts/assert-dist.mjs'],
   ['/.github/workflows/ci.yml', '.github/workflows/ci.yml'],
   ['/.github/workflows/publish.yml', '.github/workflows/publish.yml'],
   ['/.github/workflows/codeql.yml', '.github/workflows/codeql.yml'],
   ['/.github/actions/', '.github/actions/example/action.yml'],
+  ['/.claude/', '.claude/settings.json'],
+  ['**/CLAUDE.md', 'CLAUDE.md'],
+  ['**/AUTHORISATIONS.md', 'AUTHORISATIONS.md'],
+  ['/scripts/release-plan.mjs', 'scripts/release-plan.mjs'],
+  ['/scripts/assert-dist*', 'scripts/assert-dist.mjs'],
+  ['**/*ruleset*.json', 'tools/main-ruleset.json'],
+  ['/LICENSE', 'LICENSE'],
+  ['/README.md', 'README.md'],
+  ['**/OFL.txt', 'packages/brand-branchleft/src/styles/fonts/Syne/OFL.txt'],
 ];
 
 describe('CODEOWNERS sabotage', () => {

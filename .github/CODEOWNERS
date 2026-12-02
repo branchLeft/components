@@ -1,17 +1,19 @@
 # Code owners. The owner is a required reviewer ONLY for:
-# (a) GUARDRAILS: anything that, if changed, could weaken an agent guardrail or
-#     stop a required check protecting us (the workflows that enforce a required
-#     check or publish, and the actions they call, the gate scripts and tests
-#     the required ci check runs, vitest configs and test setup, lint and
-#     ignore files, floors, agent rules, ruleset definitions, CODEOWNERS and
-#     its proof test).
-# (b) HUMAN-FACING DOCS: LICENSE, README and font licence text.
-# EVERYTHING ELSE is released and lands on agent review plus green CI: package
-# manifests, .npmrc, the workspace file, changesets,
-# Storybook config, vite configs, source, other tests and engineering docs.
-# Owner ruling. GitHub applies the LAST
-# matching pattern. No catch-all line. The five shared standards lines
-# (SYNC-1) stay the final lines of this file.
+# (1) GitHub workflows and actions that enforce a required check or publish, and
+#     the local actions they call. Every other .github file (Dependabot config,
+#     templates, other workflows) is agent-reviewed: there is no /.github/ line.
+# (2) The rules themselves: CODEOWNERS and ruleset definitions, agent rules and
+#     AUTHORISATIONS.md (the owner's own registry).
+# (3) Trust roots: the scripts that gate a publish (a published package version
+#     cannot be unpublished for consumers).
+# (4) Scan and standards exemptions (the shared standards lines at the end).
+# (5) Human-facing text: LICENSE, README and font licence text.
+# EVERYTHING ELSE is released and lands on agent review plus green CI: lint,
+# format and test configuration, floors, package manifests, source, tests and
+# engineering docs.
+# Owner ruling (branchLeft/workspace#4599). GitHub applies the LAST matching
+# pattern. No catch-all line. The seven shared standards lines (SYNC-1) stay the
+# final lines of this file.
 
 # 1. ci.yml holds the required check and the Storybook deploy; publish.yml is the
 # release. The local actions run inside them. standards.yml and docs-lint.yml
@@ -22,20 +24,7 @@
 /.github/workflows/codeql.yml           @branchLeft/branchleft-admin
 /.github/actions/                       @branchLeft/branchleft-admin
 
-# 2. Gate scripts (release-plan.mjs runs as the publish gate), and the configs and setup files that decide whether tests count. The tests of the release plan, the CI workflow, the publish workflow and the attestation job are released.
-/scripts/release-plan.mjs               @branchLeft/branchleft-admin
-/scripts/peer-bump-safety.mjs           @branchLeft/branchleft-admin
-/scripts/storybook-a11y-check*          @branchLeft/branchleft-admin
-/scripts/assert-dist*                   @branchLeft/branchleft-admin
-**/vitest.config.*                      @branchLeft/branchleft-admin
-/test-utils/                            @branchLeft/branchleft-admin
-/.pre-commit-config.yaml                @branchLeft/branchleft-admin
-/eslint.config.js                       @branchLeft/branchleft-admin
-/.prettierignore                        @branchLeft/branchleft-admin
-**/.gitignore                           @branchLeft/branchleft-admin
-
-# 3. The rules themselves: the proof of this file, agent rules, rulesets.
-/scripts/codeowners*                    @branchLeft/branchleft-admin
+# 2. The rules themselves: CODEOWNERS, rulesets, agent rules.
 /.claude/                               @branchLeft/branchleft-admin
 **/CLAUDE.md                            @branchLeft/branchleft-admin
 **/AUTHORISATIONS.md                    @branchLeft/branchleft-admin
@@ -44,14 +33,18 @@
 **/*branch_protection*.json             @branchLeft/branchleft-admin
 **/CODEOWNERS                           @branchLeft/branchleft-admin
 
+# 3. Publish gates: release-plan.mjs is the publish gate, assert-dist* checks the
+# packed tarball.
+/scripts/release-plan.mjs               @branchLeft/branchleft-admin
+/scripts/assert-dist*                   @branchLeft/branchleft-admin
+
 # 4. Human-facing text: licence and trade-mark text.
 /LICENSE                                @branchLeft/branchleft-admin
 /README.md                              @branchLeft/branchleft-admin
 **/OFL.txt                              @branchLeft/branchleft-admin
 
-# Floor file, then the standards entries (SYNC-1): the last seven lines below
-# are the shared template and stay the final lines of this file.
-/tools/floors.tsv        @branchLeft/branchleft-admin
+# Standards entries (SYNC-1): the last seven lines below are the shared template
+# and stay the final lines of this file.
 /.standardsignore        @branchLeft/branchleft-admin
 /.standards.mode         @branchLeft/branchleft-admin
 /.docs-lint*             @branchLeft/branchleft-admin
