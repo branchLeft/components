@@ -8,6 +8,7 @@ path	expected	class
 .github/dependabot.yml	owned	workflows
 .github/CODEOWNERS	owned	rules
 CLAUDE.md	owned	rules
+AUTHORISATIONS.md	owned	rules
 .claude/settings.json	owned	rules
 tools/main-ruleset.json	owned	rules
 .standardsignore	owned	standards
@@ -23,9 +24,9 @@ packages/components/package.json	free	manifest
 package.json	free	manifest
 pnpm-workspace.yaml	free	install-config
 packages/components/vite.config.ts	free	vite
-scripts/release-plan.mjs	free	gate-script
+scripts/release-plan.mjs	owned	publish-gate
 scripts/peer-bump-safety.mjs	free	gate-script
-scripts/assert-dist.mjs	free	gate-script
+scripts/assert-dist.mjs	owned	publish-gate
 scripts/storybook-a11y-check.mjs	free	gate-script
 scripts/storybook-a11y-check.test.mjs	free	test
 .storybook/main.ts	free	storybook

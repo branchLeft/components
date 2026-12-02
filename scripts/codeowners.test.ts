@@ -22,7 +22,13 @@ const TEMPLATE_TAIL: readonly string[] = [
 ];
 
 // Every kept class must have an owned sample, and every released class a free one.
-const OWNED_CLASSES: readonly string[] = ['workflows', 'rules', 'standards', 'licence'];
+const OWNED_CLASSES: readonly string[] = [
+  'workflows',
+  'rules',
+  'publish-gate',
+  'standards',
+  'licence',
+];
 const FREE_CLASSES: readonly string[] = [
   'source',
   'test',
@@ -128,6 +134,9 @@ const SABOTAGE: ReadonlyArray<readonly [string, string]> = [
   ['/.github/', '.github/dependabot.yml'],
   ['/.claude/', '.claude/settings.json'],
   ['**/CLAUDE.md', 'CLAUDE.md'],
+  ['**/AUTHORISATIONS.md', 'AUTHORISATIONS.md'],
+  ['/scripts/release-plan.mjs', 'scripts/release-plan.mjs'],
+  ['/scripts/assert-dist*', 'scripts/assert-dist.mjs'],
   ['**/*ruleset*.json', 'tools/main-ruleset.json'],
   ['/LICENSE', 'LICENSE'],
   ['/README.md', 'README.md'],
