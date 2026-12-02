@@ -63,24 +63,25 @@ runs:
         key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
 
     # The apt step is the one that hung on a runner-network fault, so the
-    # system dependencies get their own timeout and bounded retry. Measured
-    # since the browser cache landed: apt 8-34s, the browser step 0-1s on a
-    # cache hit and 15-37s on a miss. Three attempts of at most 50s plus 15s
-    # of sleep are 165s. Kept (not dropped) because the runner-images readme
-    # does not list the libraries Playwright's Chromium needs. The browser
+    # system dependencies get their own timeout and bounded retry. The browser
     # download is a separate step below and does not use apt.
-    # A composite step takes no timeout-minutes, so the ci job's timeout-minutes
-    # is the outer bound.
+    # The runner's own apt (image update, unattended-upgrades) can hold the dpkg
+    # lock for minutes (run 46911096245: "Could not get lock
+    # /var/lib/dpkg/lock-frontend"). DPkg::Lock::Timeout makes apt wait for it
+    # instead of failing at once; the per-attempt timeout sits above that wait.
+    # Worst case: 3 x 170s attempts + 15s + 30s sleeps = 555s, inside the
+    # ci job's timeout-minutes (10), which is the outer bound.
     - name: Install Playwright system dependencies
       if: inputs.playwright == 'true'
       shell: bash
       run: |
+        printf 'DPkg::Lock::Timeout "180";\n' | sudo tee /etc/apt/apt.conf.d/99dpkg-lock-timeout >/dev/null
         for attempt in 1 2 3; do
-          if timeout 50 npx playwright install-deps chromium; then
+          if timeout 170 npx playwright install-deps chromium; then
             exit 0
           fi
           echo "::warning::install-deps attempt $attempt failed"
-          if [ "$attempt" -lt 3 ]; then sleep $((attempt * 5)); fi
+          if [ "$attempt" -lt 3 ]; then sleep $((attempt * 15)); fi
         done
         echo "::error::install-deps failed after 3 attempts"
         exit 1

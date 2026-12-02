@@ -56,7 +56,7 @@ function workflowStep(source, name) {
 // A retry loop fails closed when, after its final `done`, only the `::error::`
 // echo and `exit 1` remain; its one `exit 0` is the success exit inside the `if`
 // that wraps the install; and it has no other exit.
-function expectRetryFailsClosed(name, installCommand, errorText) {
+function expectRetryFailsClosed(name, installCommand, errorText, seconds = 50) {
   const script = runScript(name);
   const loopOpen = script.indexOf('for attempt in 1 2 3; do');
   const loopDone = script.indexOf('done');
@@ -71,7 +71,7 @@ function expectRetryFailsClosed(name, installCommand, errorText) {
   const successExit = script.indexOf('exit 0');
   expect(successExit).toBeGreaterThan(loopOpen);
   expect(successExit).toBeLessThan(loopDone);
-  expect(script[successExit - 1]).toBe(`if timeout 50 ${installCommand}; then`);
+  expect(script[successExit - 1]).toBe(`if timeout ${seconds} ${installCommand}; then`);
 }
 
 describe('setup composite Playwright steps', () => {
@@ -120,11 +120,20 @@ describe('setup composite Playwright steps', () => {
     }
   });
 
+  it('waits for the runner dpkg lock: writes an apt DPkg::Lock::Timeout before the retries', () => {
+    const script = runScript('Install Playwright system dependencies');
+    expect(script[0]).toMatch(
+      /^printf 'DPkg::Lock::Timeout "\d+";\\n' \| sudo tee \/etc\/apt\/apt\.conf\.d\/99dpkg-lock-timeout >\/dev\/null$/
+    );
+    expect(script.indexOf('for attempt in 1 2 3; do')).toBeGreaterThan(0);
+  });
+
   it('system-dependency retry fails closed: its last failed attempt prints ::error:: and exits 1', () => {
     expectRetryFailsClosed(
       'Install Playwright system dependencies',
       'npx playwright install-deps chromium',
-      'install-deps failed after 3 attempts'
+      'install-deps failed after 3 attempts',
+      170
     );
   });
 
