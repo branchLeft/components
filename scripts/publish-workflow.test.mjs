@@ -1,11 +1,6 @@
-// Holds .github/workflows/publish.yml to its attestation contract: every
-// package this repo publishes is packed, attested by the shared action
-// pinned by commit, and only then published from that same tarball; and the
-// two extra permissions the attestation needs sit on the one publishing job
-// and nowhere wider. It reads the workflow as text (the file is a plain,
-// fixed-indent GitHub Actions document), so a change that drops an attest
-// step, widens the permissions or un-pins the action turns it red here rather
-// than at the next real release, which this repo cannot rehearse.
+// Holds publish.yml to its attestation contract: each package is packed,
+// attested by a commit-pinned action, then published from the same tarball,
+// with the extra permissions on the publishing job only. Reads the workflow as text.
 
 import { describe, expect, it } from 'vitest';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';

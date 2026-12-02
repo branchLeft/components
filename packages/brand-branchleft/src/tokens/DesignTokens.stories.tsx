@@ -13,14 +13,8 @@ const meta = {
   },
   tags: ['autodocs'],
   argTypes: {
-    // A fixed, whole-token-set fixture, not meant for interactive editing —
-    // the Controls addon's default JSON-tree renderer for a non-primitive
-    // value also fails color-contrast in both themes. Overriding the
-    // type/default columns to plain text avoids that renderer entirely;
-    // disabling the row outright (`table.disable`) isn't an option here —
-    // `tokens` is this component's only prop, so an empty Args table falls
-    // back to Storybook's own "couldn't be auto-generated" notice, which
-    // has the same colour-contrast bug.
+    // Fixed token fixture, not for editing. Plain-text type/default columns
+    // avoid the Controls JSON renderer, which fails colour contrast.
     tokens: {
       control: false,
       table: { type: { summary: 'DesignTokens' }, defaultValue: { summary: 'branchLeftTokens' } },
@@ -31,12 +25,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * The full branchLeft token set — colour (light/dark), type faces and
- * scale, spacing, radius and motion — extracted from `website/app/styles/`
- * and this package's own settled stylesheet. Entries still marked
- * PROVISIONAL are not settled by any written source or ruling yet.
- */
+/** The full branchLeft token set. Entries marked PROVISIONAL are unsettled. */
 export const Tokens: Story = {
   args: {
     tokens: branchLeftTokens,
