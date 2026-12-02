@@ -5,7 +5,7 @@ path	expected	class
 .github/workflows/codeql.yml	owned	workflows
 .github/workflows/standards.yml	owned	workflows
 .github/workflows/docs-lint.yml	owned	workflows
-.github/dependabot.yml	owned	workflows
+.github/dependabot.yml	free	ci-config
 .github/CODEOWNERS	owned	rules
 CLAUDE.md	owned	rules
 AUTHORISATIONS.md	owned	rules

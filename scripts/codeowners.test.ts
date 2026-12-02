@@ -37,6 +37,7 @@ const FREE_CLASSES: readonly string[] = [
   'checker',
   'probe',
   'lint-config',
+  'ci-config',
   'gate-script',
   'floors',
   'asset',
@@ -124,14 +125,13 @@ describe('CODEOWNERS file shape', () => {
 
 // Sabotage: delete the one line that owns each path and the path must turn free,
 // which proves the line is what owns it (not a later line). The paths the shared
-// standards lines also own (.github/CODEOWNERS, standards.yml, docs-lint.yml) are
-// left out: the tail would still own them.
+// standards lines own (.github/CODEOWNERS, standards.yml, docs-lint.yml) are left
+// out: they are those lines, not a repo line.
 const SABOTAGE: ReadonlyArray<readonly [string, string]> = [
-  ['/.github/', '.github/workflows/ci.yml'],
-  ['/.github/', '.github/workflows/publish.yml'],
-  ['/.github/', '.github/workflows/codeql.yml'],
-  ['/.github/', '.github/actions/example/action.yml'],
-  ['/.github/', '.github/dependabot.yml'],
+  ['/.github/workflows/ci.yml', '.github/workflows/ci.yml'],
+  ['/.github/workflows/publish.yml', '.github/workflows/publish.yml'],
+  ['/.github/workflows/codeql.yml', '.github/workflows/codeql.yml'],
+  ['/.github/actions/', '.github/actions/example/action.yml'],
   ['/.claude/', '.claude/settings.json'],
   ['**/CLAUDE.md', 'CLAUDE.md'],
   ['**/AUTHORISATIONS.md', 'AUTHORISATIONS.md'],
@@ -177,6 +177,38 @@ describe('CODEOWNERS matcher', () => {
   });
 });
 
+// The hold rule, read from the workflow text itself. A workflow or local action
+// stays owned when it names a secret other than GITHUB_TOKEN, carries an
+// environment, grants any write permission, has no explicit permissions block,
+// or declares secrets on workflow_call. A file that matches and is not owned
+// turns this test red, so a new workflow cannot be released by accident.
+function holdReasons(body: string, isAction: boolean): string[] {
+  const out: string[] = [];
+  if (
+    /(?<![\w-])secrets\.(?!GITHUB_TOKEN\b)[A-Za-z_]/.test(body) ||
+    /(?<![\w-])secrets\[/.test(body) ||
+    /secrets:\s*inherit/.test(body)
+  ) {
+    out.push('secrets');
+  }
+  if (/^\s+environment:/m.test(body)) out.push('environment');
+  if (/^\s+[a-z-]+:\s*write\s*(#.*)?$/m.test(body) || /permissions:\s*write-all/.test(body)) {
+    out.push('write permission');
+  }
+  if (/workflow_call:/.test(body) && /^\s{4}secrets:\s*$/m.test(body)) {
+    out.push('workflow_call secrets');
+  }
+  if (!isAction && !/^permissions:/m.test(body)) {
+    const jobsAt = body.search(/^jobs:\s*$/m);
+    const jobsText = jobsAt < 0 ? '' : body.slice(jobsAt).replace(/^jobs:\s*\n/, '');
+    const jobs = jobsText.split(/^ {2}(?=[A-Za-z0-9_.-]+:\s*(?:#.*)?$)/m).slice(1);
+    if (jobs.length === 0 || jobs.some((job) => !/^ {4}permissions:/m.test(job))) {
+      out.push('no permissions block');
+    }
+  }
+  return out;
+}
+
 function automationFiles(): string[] {
   const found: string[] = [];
   const workflows = path.join(root, '.github', 'workflows');
@@ -198,16 +230,20 @@ function automationFiles(): string[] {
   return found.sort();
 }
 
-// Every workflow and local action is the owner's, so a new one cannot be
-// released by accident.
-describe('CODEOWNERS owns every workflow and local action', () => {
+describe('CODEOWNERS holds every workflow that matches the rule', () => {
   const files = automationFiles();
 
   it('finds the workflows', () => {
     expect(files.length).toBeGreaterThan(0);
   });
 
-  it.each(files)('%s is owned', (file) => {
-    expect(isOwned(rules, file)).toBe(true);
+  it.each(files)('%s is owned when the rule matches it', (file) => {
+    const reasons = holdReasons(
+      readFileSync(path.join(root, file), 'utf8'),
+      file.startsWith('.github/actions/')
+    );
+    if (reasons.length > 0) {
+      expect(isOwned(rules, file), `${file} (${reasons.join(', ')})`).toBe(true);
+    }
   });
 });

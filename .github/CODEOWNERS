@@ -1,6 +1,7 @@
 # Code owners. The owner is a required reviewer ONLY for:
-# (1) GitHub workflows and actions: everything under /.github/ (workflows,
-#     local actions, Dependabot config, this file).
+# (1) GitHub workflows and actions that enforce a required check or publish, and
+#     the local actions they call. Every other .github file (Dependabot config,
+#     templates, other workflows) is agent-reviewed: there is no /.github/ line.
 # (2) The rules themselves: CODEOWNERS and ruleset definitions, agent rules and
 #     AUTHORISATIONS.md (the owner's own registry).
 # (3) Trust roots: the scripts that gate a publish (a published package version
@@ -14,8 +15,14 @@
 # pattern. No catch-all line. The seven shared standards lines (SYNC-1) stay the
 # final lines of this file.
 
-# 1. Workflows, local actions and Dependabot config.
-/.github/                               @branchLeft/branchleft-admin
+# 1. ci.yml holds the required check and the Storybook deploy; publish.yml is the
+# release. The local actions run inside them. standards.yml and docs-lint.yml
+# come from the shared lines at the end. codeql.yml grants a write permission, so
+# it stays owned.
+/.github/workflows/ci.yml               @branchLeft/branchleft-admin
+/.github/workflows/publish.yml          @branchLeft/branchleft-admin
+/.github/workflows/codeql.yml           @branchLeft/branchleft-admin
+/.github/actions/                       @branchLeft/branchleft-admin
 
 # 2. The rules themselves: CODEOWNERS, rulesets, agent rules.
 /.claude/                               @branchLeft/branchleft-admin
