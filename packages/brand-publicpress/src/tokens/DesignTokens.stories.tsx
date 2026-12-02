@@ -14,14 +14,8 @@ const meta = {
   },
   tags: ['autodocs'],
   argTypes: {
-    // A fixed, whole-token-set fixture, not meant for interactive editing —
-    // the Controls addon's default JSON-tree renderer for a non-primitive
-    // value also fails color-contrast in both themes. Overriding the
-    // type/default columns to plain text avoids that renderer entirely;
-    // disabling the row outright (`table.disable`) isn't an option here —
-    // `tokens` is this component's only prop, so an empty Args table falls
-    // back to Storybook's own "couldn't be auto-generated" notice, which
-    // has the same colour-contrast bug.
+    // Fixed token fixture, not for editing. Plain-text type/default columns
+    // avoid the Controls JSON renderer, which fails colour contrast.
     tokens: {
       control: false,
       table: {
@@ -35,13 +29,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * The PublicPress token set. Only the wordmark/logo mark itself (the four
- * ink blocks, Libre Franklin Bold) is a settled ruling — everything else
- * shown here as PROVISIONAL is a placeholder pending the brand owner's
- * brand sketch, mostly borrowed from branchLeft's own tokens so the shared
- * structure has something to render.
- */
+/** The PublicPress token set. Only the mark is settled; PROVISIONAL is a placeholder. */
 export const Tokens: Story = {
   args: {
     tokens: publicPressTokens,

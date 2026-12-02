@@ -79,12 +79,8 @@ export function extractFontsPlugin({ fonts, cssName, resolveFrom }: ExtractFonts
   return {
     name: `${path.parse(cssName).name}-extract-fonts`,
     writeBundle(outputOptions) {
-      // `build.lib`'s two formats (es, cjs) each run a fully independent
-      // render+write of the stylesheet to this same path — NOT the same file
-      // re-visited, a fresh (still base64-inlined) one each time, so this hook
-      // must process every pass rather than skip after the first (confirmed by
-      // testing: skipping left the second format's pass overwriting the first
-      // pass's fix with its own untouched inlined output).
+      // Each lib format (es, cjs) rewrites this stylesheet afresh, so process
+      // every pass; skipping after the first lets the second overwrite the fix.
       const outDir = outputOptions.dir;
       if (!outDir) throw new Error('extractFontsPlugin requires build.rollupOptions.output.dir');
 

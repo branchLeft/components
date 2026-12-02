@@ -33,12 +33,8 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      // Two entries: `index` is the real JS API. `styles` exists only to
-      // pull the branchLeft stylesheet (tokens/fonts/elements) into the
-      // build graph so Vite extracts it to dist/branchleft.css (see
-      // assetFileNames below) for the `./css` export — it produces a
-      // throwaway styles.{js,cjs} chunk that nothing in package.json
-      // references. Mirrors @branchleft/components's own vite.config.ts.
+      // `styles` entry only pulls the stylesheet into the build so it lands in
+      // dist/branchleft.css; its styles.{js,cjs} chunk is unused.
       entry: {
         index: path.resolve(__dirname, 'src/index.ts'),
         styles: path.resolve(__dirname, 'src/styles.ts'),

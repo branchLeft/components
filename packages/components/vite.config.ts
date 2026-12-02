@@ -6,11 +6,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     lib: {
-      // Two entries: `index` is the real JS API. `styles` exists only to
-      // pull ValuesCloud.css into the build graph so Vite extracts it to
-      // dist/index.css (see assetFileNames below) for the `./css` export —
-      // it produces a throwaway styles.{js,cjs} chunk that nothing in
-      // package.json references.
+      // `styles` entry only bundles component CSS into dist/index.css.
       entry: {
         index: path.resolve(__dirname, 'src/index.ts'),
         styles: path.resolve(__dirname, 'src/styles.ts'),
@@ -19,12 +15,8 @@ export default defineConfig({
       fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'js' : 'cjs'}`,
     },
     rollupOptions: {
-      // Externalise every subpath of react/react-dom (including
-      // `react/jsx-runtime`) so consumers use their own React copy. Bundling
-      // `react/jsx-runtime` inline breaks React 19 consumers because the
-      // inlined helper reads React 18 internals. framer-motion and
-      // lucide-react are declared dependencies, so they stay external too
-      // rather than being inlined into dist.
+      // Externalise react/react-dom and their subpaths so consumers use their
+      // own React copy; bundling jsx-runtime breaks React 19 consumers.
       external: [
         /^react(\/.*)?$/,
         /^react-dom(\/.*)?$/,

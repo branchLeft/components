@@ -6,8 +6,7 @@ import path from 'path';
 // The two font families this package ships (see styles/fonts.css), in the
 // exact order their @font-face rules declare them there —
 // `extractFontsPlugin` below relies on that order to match each base64 data
-// URI Vite produces back to the real source file it came from. Mirrors
-// @branchleft/brand-branchleft's own vite.config.ts.
+// URI Vite produces back to the real source file it came from.
 const FONT_FILES: FontFile[] = [
   {
     dest: 'Jost/Jost-Variable.woff2',
@@ -46,12 +45,7 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      // Two entries: `index` is the real JS API. `styles` exists only to
-      // pull the PublicPress fonts into the build graph so Vite extracts
-      // them to dist/publicpress.css (see assetFileNames below) for the
-      // `./css` export — it produces a throwaway styles.{js,cjs} chunk
-      // that nothing in package.json references. Mirrors
-      // @branchleft/brand-branchleft's own vite.config.ts.
+      // `styles` entry only bundles fonts into dist/publicpress.css.
       entry: {
         index: path.resolve(__dirname, 'src/index.ts'),
         styles: path.resolve(__dirname, 'src/styles.ts'),

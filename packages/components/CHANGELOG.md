@@ -1,5 +1,15 @@
 # @branchleft/components
 
+## 1.0.0
+
+### Major Changes
+
+- 95262f6: `framer-motion` and `lucide-react` are now peer dependencies, and the library build no longer inlines them. Consumers must install both: `framer-motion@^13.0.0 || ^14.0.0` and `lucide-react@^1.70.0`.
+
+### Minor Changes
+
+- af9cdf9: Export the WCAG 2.x contrast helpers `contrastRatio`, `hexToRgb` and `srgbChannelToLinear` from the package index. They were added to the repo in #160 but not yet released, so 0.6.0 on the registry does not have them.
+
 ## 0.6.0
 
 ### Minor Changes
