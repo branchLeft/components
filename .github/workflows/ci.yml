@@ -22,8 +22,10 @@ jobs:
     # Observed 172-251s (median 199s) over the 12 successful runs since the
     # Storybook accessibility check visits pages four at a time. The Playwright
     # install is inside the setup composite, which takes no step timeout, so the job
-    # timeout is its bound. Each apt and browser attempt is capped at 50s.
-    timeout-minutes: 10
+    # timeout is its bound. Worst case of the composite: apt deps 465s (3 x 150s
+    # plus 15s sleeps, with a 90s dpkg lock wait inside each) and browser 165s,
+    # 630s in all, plus about 200s of the other steps. 15 minutes covers that.
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
