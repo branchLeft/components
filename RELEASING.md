@@ -8,6 +8,9 @@ This is a pnpm workspace publishing three independently versioned packages — `
 
 1. After a change that should bump a package's published version, run `pnpm changeset` and follow its prompts (which package(s) changed, the bump type, a short summary — this becomes the package's `CHANGELOG.md` entry).
 2. Commit the generated `.changeset/*.md` file(s) alongside the change, in the same PR.
+   `scripts/changeset_gate.py` fails a PR that changes a released package without adding a changeset.
+   For a change that should not release, `pnpm changeset --empty` is the explicit marker.
+   The gate runs in CI once its workflow step is merged.
 3. Once ready to cut a release, a maintainer runs `pnpm version-packages` on `main`. This consumes every pending changeset, bumps each affected package's `version` in `package.json`, writes its `CHANGELOG.md`, and updates any internal `workspace:^` dependant. Commit the result.
 4. Note which packages actually got a version bump from that run (`git diff` on the `package.json` files it touched) — you'll need that exact list for the tag message below.
 
