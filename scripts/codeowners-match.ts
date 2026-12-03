@@ -1,12 +1,7 @@
-// A small matcher for the CODEOWNERS pattern subset GitHub supports, used by the
-// proof test in codeowners.test.ts. GitHub applies the LAST matching line, so
-// `ownersFor` walks the rules from the end.
-//
-// Supported: anchored patterns (a leading or inner `/`), unanchored names that
-// match at any depth, `*`, `?`, `**`, and a trailing `/` for "a directory and
-// everything under it". Refused with an error, because GitHub does not support
-// them in CODEOWNERS and a silent mismatch would give a false answer: a leading
-// `!`, character classes (`[`), and escapes (`\`).
+// A CODEOWNERS pattern matcher for the proof test in codeowners.test.ts. GitHub
+// applies the LAST matching line, so `ownersFor` walks the rules from the end.
+// Unsupported syntax (leading `!`, `[`, `\`) is refused with an error, since a
+// silent mismatch would give a false answer.
 
 export interface Rule {
   /** The pattern exactly as written in the file. */

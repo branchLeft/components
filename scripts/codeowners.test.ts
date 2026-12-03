@@ -177,10 +177,9 @@ describe('CODEOWNERS matcher', () => {
   });
 });
 
-// The hold rule, read from the workflow text itself. A workflow or local action
-// stays owned when it names a secret other than GITHUB_TOKEN, carries an
-// environment, grants any write permission, has no explicit permissions block,
-// or declares secrets on workflow_call. A file that matches and is not owned
+// The hold rule, read from the workflow text: a workflow or action stays owned
+// when it names a non-GITHUB_TOKEN secret, an environment, any write permission,
+// no permissions block, or workflow_call secrets. A file that matches and is not owned
 // turns this test red, so a new workflow cannot be released by accident.
 function holdReasons(body: string, isAction: boolean): string[] {
   const out: string[] = [];

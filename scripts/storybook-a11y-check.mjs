@@ -27,22 +27,14 @@ const THEMES = ['dark', 'light'];
 // near-linearly; the standard runner has 4 vCPUs.
 const CONCURRENCY = Number(process.env.STORYBOOK_A11Y_CONCURRENCY) || 4;
 
-// Nothing below is allowed to hang the process indefinitely — every page
-// load/wait already carries its own bounded timeout (see below), and this
-// is the backstop: if the whole run somehow still exceeds it (a browser
-// that stops responding, a hung close()), the process is killed outright
-// rather than left running unattended. Sized well above every entries x
-// themes x per-entry-timeout worst case for this repo's current story
-// count, with headroom for it to grow.
+// Backstop against a hung browser: every page wait is already bounded, so
+// this kills the whole run only if it still overruns. Sized above the worst
+// case for the current story count.
 const OVERALL_TIMEOUT_MS = 10 * 60 * 1000;
 
-// The explicit, documented bound the DOM-quiet wait below enforces: this
-// script always watches each story's root for the full DOM_QUIET_CAP_MS
-// after its initial render (no early exit), then checks whether anything
-// mutated in the last QUIET_MS of that window. Quiet by then: scanned as
-// rendered. Still mutating: the check fails (`still-mutating`) rather
-// than scanning content that might not be final. A story whose real
-// content only appears after DOM_QUIET_CAP_MS has elapsed is not covered.
+// DOM-quiet bound: each story root is watched for the full DOM_QUIET_CAP_MS
+// after its first render. Mutating in the last QUIET_MS fails the check
+// (`still-mutating`); content appearing after the cap is not covered.
 const QUIET_MS = 300;
 const DOM_QUIET_CAP_MS = 1500;
 
@@ -59,13 +51,8 @@ const CONTENT_TYPES = {
 };
 
 /**
- * Resolves a request path against `root`, refusing anything that would
- * escape it (`../`, an encoded `../`, an absolute path, a NUL byte). Pure
- * and synchronous so the path guard itself — not the filesystem access
- * around it — is what a unit test exercises.
- *
- * Returns `null` for a rejected path, otherwise an absolute path under
- * `root` (not yet checked for existence).
+ * Resolves a request path under `root`, or returns `null` for any escape.
+ * Pure, so tests exercise the guard itself.
  */
 export function resolveStaticPath(root, requestUrl) {
   const rawPath = requestUrl.split('?')[0];
@@ -77,11 +64,7 @@ export function resolveStaticPath(root, requestUrl) {
   } catch {
     return null;
   }
-  // Reject up front, before resolution, rather than relying solely on the
-  // final containment check below: a NUL byte, a literal `..` segment, a
-  // Windows drive letter (`C:`) and a backslash (a Windows path separator,
-  // meaningless to `path.posix` but still worth refusing outright) are all
-  // rejected on sight.
+  // Reject NUL, `..`, drive letters and backslashes before resolving.
   if (
     urlPath.includes('\0') ||
     urlPath.includes(':') ||
@@ -92,11 +75,8 @@ export function resolveStaticPath(root, requestUrl) {
   }
 
   const resolvedRoot = path.resolve(root);
-  // The leading `.${sep}` is load-bearing: without it, `path.resolve`
-  // treats a `urlPath` that starts with `/` as an ABSOLUTE second argument
-  // and returns it unchanged, discarding `resolvedRoot` entirely — this is
-  // what actually neutralises an absolute-path request, not the `..`
-  // check above.
+  // The leading `.${sep}` is load-bearing: without it `path.resolve` would
+  // treat an absolute request path as a new root.
   const resolved = path.resolve(
     resolvedRoot,
     `.${path.sep}${urlPath === '/' ? 'index.html' : urlPath}`
@@ -129,12 +109,8 @@ export async function runPool(items, limit, worker) {
 const STATIC_DIR_BOUNDARY = path.resolve(STATIC_DIR) + path.sep;
 
 /**
- * `@storybook/addon-a11y` (already enabled, `.storybook/main.ts`) runs its
- * own axe-core pass on every story in the background, on a timer this
- * script doesn't control — occasionally still in flight when this script's
- * own `analyze()` call starts, which axe-core rejects outright rather than
- * queuing. Retried rather than avoided: there is no supported way to ask
- * Storybook to skip its own scan for one visit.
+ * Retries when the addon-a11y background axe pass is still running, since
+ * axe-core rejects overlapping calls and Storybook cannot skip its scan.
  */
 async function analyzeColorContrast(page) {
   const ALREADY_RUNNING = 'Axe is already running';
@@ -173,14 +149,9 @@ async function serveStatic() {
     try {
       const st = await stat(requestedPath).catch(() => null);
 
-      // Only a genuinely missing, extensionless path (client-side routing,
-      // e.g. Storybook's manager deep links) falls back to index.html. A
-      // missing file that DOES have an extension — a JS/CSS chunk, a font —
-      // is a real 404, never masked as HTML: serving index.html's markup
-      // back with a `Content-Type: text/javascript` (guessed from the
-      // requested path) is exactly how a single missing/mis-cased asset
-      // turns into a "Failed to parse/execute script" error inside the
-      // page, not a clean failure this script can see and report.
+      // Only an extensionless missing path (client routing) falls back to
+      // index.html. A missing file with an extension is a real 404, never HTML
+      // served under a script MIME type.
       let filePath = requestedPath;
       if (!st || st.isDirectory()) {
         if (path.extname(requestedPath)) {
@@ -287,12 +258,8 @@ async function main() {
         const rootSelector = viewMode === 'docs' ? '#storybook-docs' : '#storybook-root';
         let rendered = true;
         try {
-          // A real "the story is actually on screen" signal, not a
-          // fixed delay tuned to one animation: the root Storybook
-          // mounts into has at least one child. Reduced motion (this
-          // context's own setting) makes framer-motion components
-          // skip to their end state immediately, so this resolves
-          // right away for a working story.
+          // Waits for the root to gain a child, not a fixed delay; reduced
+          // motion makes framer-motion skip to its end state.
           await page.waitForFunction(
             (selector) => {
               const root = document.querySelector(selector);
@@ -301,12 +268,8 @@ async function main() {
             rootSelector,
             { timeout: 10_000 }
           );
-          // Raced against a hard timeout INSIDE the page, not just
-          // awaited from Node: `document.fonts.ready` is a promise this
-          // script doesn't control, and a stalled font fetch (or a
-          // network-less sandbox) would otherwise leave this `evaluate`
-          // pending forever — the one gap that let a previous run hang
-          // with nothing to show for it.
+          // Raced against an in-page timeout, since a stalled font fetch
+          // would otherwise leave this evaluate pending forever.
           await page.evaluate(
             () =>
               new Promise((resolve) => {
@@ -330,14 +293,9 @@ async function main() {
           });
         }
 
-        // "Has children" alone only proves an INITIAL render — a story
-        // whose real content lands later (a timer, a delayed fetch)
-        // would still get scanned while still showing a placeholder.
-        // Deliberately no early exit on first sight of quiet: that
-        // would resolve before a later mutation had a chance to
-        // happen at all. Watches for the full bound instead; see
-        // DOM_QUIET_CAP_MS above for exactly what it does and doesn't
-        // cover.
+        // "Has children" proves only an initial render, so watch the full
+        // bound before scanning; an early exit on first quiet would miss
+        // later mutations. See DOM_QUIET_CAP_MS for what this covers.
         if (rendered) {
           const quiet = await page.evaluate(
             ({ quietMs, capMs }) =>
