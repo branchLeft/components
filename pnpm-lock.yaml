@@ -12,11 +12,11 @@ importers:
         specifier: ^4.14.0
         version: 4.14.0(playwright-core@1.65.1)
       '@branchleft/prettier-config':
-        specifier: ^0.8.8
-        version: 0.8.8
+        specifier: ^0.9.0
+        version: 0.9.0
       '@branchleft/tsconfig':
-        specifier: ^0.8.8
-        version: 0.8.8
+        specifier: ^0.9.0
+        version: 0.9.0
       '@changesets/assemble-release-plan':
         specifier: ^6.0.10
         version: 6.0.10
@@ -133,11 +133,11 @@ importers:
         specifier: workspace:^
         version: link:../components
       '@branchleft/prettier-config':
-        specifier: ^0.8.8
-        version: 0.8.8
+        specifier: ^0.9.0
+        version: 0.9.0
       '@branchleft/tsconfig':
-        specifier: ^0.8.8
-        version: 0.8.8
+        specifier: ^0.9.0
+        version: 0.9.0
       '@storybook/react':
         specifier: ^8.6.0
         version: 8.6.18(@storybook/test@8.6.18(storybook@8.6.19(prettier@3.10.1)(supports-color@7.2.0)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@8.6.19(prettier@3.10.1)(supports-color@7.2.0))(typescript@6.0.3)
@@ -179,11 +179,11 @@ importers:
         specifier: workspace:^
         version: link:../components
       '@branchleft/prettier-config':
-        specifier: ^0.8.8
-        version: 0.8.8
+        specifier: ^0.9.0
+        version: 0.9.0
       '@branchleft/tsconfig':
-        specifier: ^0.8.8
-        version: 0.8.8
+        specifier: ^0.9.0
+        version: 0.9.0
       '@storybook/react':
         specifier: ^8.6.0
         version: 8.6.18(@storybook/test@8.6.18(storybook@8.6.19(prettier@3.10.1)(supports-color@7.2.0)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@8.6.19(prettier@3.10.1)(supports-color@7.2.0))(typescript@6.0.3)
@@ -228,11 +228,11 @@ importers:
         version: 18.3.1(react@18.3.1)
     devDependencies:
       '@branchleft/prettier-config':
-        specifier: ^0.8.8
-        version: 0.8.8
+        specifier: ^0.9.0
+        version: 0.9.0
       '@branchleft/tsconfig':
-        specifier: ^0.8.8
-        version: 0.8.8
+        specifier: ^0.9.0
+        version: 0.9.0
       '@storybook/react':
         specifier: ^8.6.0
         version: 8.6.18(@storybook/test@8.6.18(storybook@8.6.19(prettier@3.10.1)(supports-color@7.2.0)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@8.6.19(prettier@3.10.1)(supports-color@7.2.0))(typescript@6.0.3)
@@ -376,11 +376,11 @@ packages:
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@branchleft/prettier-config@0.8.8':
-    resolution: {integrity: sha512-m5jpoP/JIfsFrQLKrRwmPXUJ45ooRJuCBGEBMmeqUbb1fNXzGDlUBjO/fJgLtSFMl69+o4b+HMeb9EW1H/g0EA==, tarball: https://npm.pkg.github.com/download/@branchleft/prettier-config/0.8.8/d81021a85db0fe698e05240812439a83a57072b7}
+  '@branchleft/prettier-config@0.9.0':
+    resolution: {integrity: sha512-2KyTUH/aW88LXR/HW1KzlzQsZCu4had5Ef6qGk+eF7SQKoVs8esEVl4ZyjcdfjhKvuyYkBq545zq0wHcQRJOdw==, tarball: https://npm.pkg.github.com/download/@branchleft/prettier-config/0.9.0/3ec5f71272f5a74da9a61e3b638bcdae551c6843}
 
-  '@branchleft/tsconfig@0.8.8':
-    resolution: {integrity: sha512-8WSqebp1YDYaSW/4OCpRF2Lqj38Wkqs9xxEQH7ZIC7QHGvo4Bs6IZLH2Swt6swPXWTaIfiZ9vboyKEyo+KCEtg==, tarball: https://npm.pkg.github.com/download/@branchleft/tsconfig/0.8.8/1b611ebcfe69f5a0b5ccdd51b04ec084fa1800b9}
+  '@branchleft/tsconfig@0.9.0':
+    resolution: {integrity: sha512-zfbBcBLvRD2meCNelk83zQKBiqdoArZKZlCOwA7jiSypltEZKq42dNdxJfn/XkO2M2n5V/edp9K+1UXJLVOB3Q==, tarball: https://npm.pkg.github.com/download/@branchleft/tsconfig/0.9.0/61c5ed033103987aec2bd65d0fe2d1597a268978}
 
   '@cacheable/memory@2.2.0':
     resolution: {integrity: sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==}
@@ -3236,9 +3236,9 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@branchleft/prettier-config@0.8.8': {}
+  '@branchleft/prettier-config@0.9.0': {}
 
-  '@branchleft/tsconfig@0.8.8': {}
+  '@branchleft/tsconfig@0.9.0': {}
 
   '@cacheable/memory@2.2.0':
     dependencies:
