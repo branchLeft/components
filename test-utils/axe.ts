@@ -1,16 +1,11 @@
 import { configureAxe } from 'vitest-axe';
 
-/**
- * Shared axe instance for component tests. Components render as fragments, so
- * axe's `region` rule is disabled here (page landmarks are the consumer's job).
- */
+// Fragments, not pages: page landmarks are the consumer's job, so `region` is off.
 export const axe: ReturnType<typeof configureAxe> = configureAxe({
   rules: {
     region: { enabled: false },
 
-    // jsdom cannot compute colours, so this rule throws on every run; the
-    // package ships almost no CSS, and contrast is decided by the consumer's
-    // theme. The website's Playwright + axe suite checks it in a real browser.
+    // jsdom cannot resolve colours, and the consumer's theme decides contrast.
     'color-contrast': { enabled: false },
   },
 });

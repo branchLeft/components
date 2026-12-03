@@ -1,7 +1,4 @@
-/**
- * CSS-only entry (`@branchleft/brand-branchleft/css`). Order matters: tokens, fonts,
- * then element defaults, which read the `--bl-*` properties `tokens.css` declares.
- */
+// Order matters: element defaults read the `--bl-*` properties from tokens.css.
 import './styles/tokens.css';
 import './styles/fonts.css';
 import './styles/elements.css';
