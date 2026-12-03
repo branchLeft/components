@@ -23,6 +23,8 @@
 /.github/workflows/publish.yml          @branchLeft/branchleft-admin
 /.github/workflows/codeql.yml           @branchLeft/branchleft-admin
 /.github/actions/                       @branchLeft/branchleft-admin
+# release.yml opens the release PR with a write permission, so it stays owned.
+/.github/workflows/release.yml           @branchLeft/branchleft-admin
 
 # 2. The rules themselves: CODEOWNERS, rulesets, agent rules.
 /.claude/                               @branchLeft/branchleft-admin
