@@ -16,8 +16,8 @@ const CI_PATH = path.resolve(
 
 const JOB = 'verify-package-attestations';
 const ACTION = 'branchLeft/github-workflows/.github/actions/verify-package-attestations';
-const PINNED_SHA = 'b1092eafc16f34551fd2fd99328966beceb565e0';
-const PINNED_TAG = 'v1.2.5';
+const PINNED_SHA = 'c6eb228a21574bbb754642a4aff70d1817f3e078';
+const PINNED_TAG = 'v1.3.3';
 
 const indentOf = (line) => line.length - line.trimStart().length;
 
