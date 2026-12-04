@@ -128,12 +128,32 @@ describe('setup composite Playwright steps', () => {
     expect(script.indexOf('for attempt in 1 2 3; do')).toBeGreaterThan(0);
   });
 
+  it('sizes the per-attempt timeout above the dpkg lock wait', () => {
+    const script = runScript('Install Playwright system dependencies').join('\n');
+    const lock = Number(/DPkg::Lock::Timeout "(\d+)"/.exec(script)[1]);
+    const attempt = Number(/timeout (\d+) npx playwright install-deps/.exec(script)[1]);
+    expect(attempt).toBeGreaterThan(lock + 50);
+  });
+
+  it('fits the composite worst case in the ci job timeout', () => {
+    const script = runScript('Install Playwright system dependencies').join('\n');
+    const attempt = Number(/timeout (\d+) npx playwright install-deps/.exec(script)[1]);
+    const sleeps = [...script.matchAll(/sleep \$\(\(attempt \* (\d+)\)\)/g)].reduce(
+      (sum, m) => sum + Number(m[1]),
+      0
+    );
+    const deps = 3 * attempt + sleeps;
+    const browsers = 3 * 50 + (5 + 10);
+    // The ci job is 15 minutes (second PR); 200s is the observed non-Playwright time.
+    expect(deps + browsers).toBeLessThanOrEqual(15 * 60 - 200);
+  });
+
   it('system-dependency retry fails closed: its last failed attempt prints ::error:: and exits 1', () => {
     expectRetryFailsClosed(
       'Install Playwright system dependencies',
       'npx playwright install-deps chromium',
       'install-deps failed after 3 attempts',
-      170
+      150
     );
   });
 

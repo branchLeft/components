@@ -67,21 +67,24 @@ runs:
     # download is a separate step below and does not use apt.
     # The runner's own apt (image update, unattended-upgrades) can hold the dpkg
     # lock for minutes (run 46911096245: "Could not get lock
-    # /var/lib/dpkg/lock-frontend"). DPkg::Lock::Timeout makes apt wait for it
-    # instead of failing at once; the per-attempt timeout sits above that wait.
-    # Worst case: 3 x 170s attempts + 15s + 30s sleeps = 555s, inside the
-    # ci job's timeout-minutes (10), which is the outer bound.
+    # /var/lib/dpkg/lock-frontend"). DPkg::Lock::Timeout makes apt wait up to
+    # 90s for it instead of failing at once. The per-attempt timeout is 150s:
+    # above the 90s lock wait plus a 50s install (measured apt 8-34s), so an
+    # attempt is not cut off while apt still waits.
+    # Worst case of this step: 3 x 150s attempts + 15s of sleeps = 465s. The
+    # browser step below adds 3 x 50s + 15s = 165s. Together 630s, which the ci
+    # job's timeout-minutes (15, see ci.yml) must cover with the other steps.
     - name: Install Playwright system dependencies
       if: inputs.playwright == 'true'
       shell: bash
       run: |
-        printf 'DPkg::Lock::Timeout "180";\n' | sudo tee /etc/apt/apt.conf.d/99dpkg-lock-timeout >/dev/null
+        printf 'DPkg::Lock::Timeout "90";\n' | sudo tee /etc/apt/apt.conf.d/99dpkg-lock-timeout >/dev/null
         for attempt in 1 2 3; do
-          if timeout 170 npx playwright install-deps chromium; then
+          if timeout 150 npx playwright install-deps chromium; then
             exit 0
           fi
           echo "::warning::install-deps attempt $attempt failed"
-          if [ "$attempt" -lt 3 ]; then sleep $((attempt * 15)); fi
+          if [ "$attempt" -lt 3 ]; then sleep $((attempt * 5)); fi
         done
         echo "::error::install-deps failed after 3 attempts"
         exit 1
