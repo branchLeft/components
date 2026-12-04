@@ -4,6 +4,9 @@ name: Release
 # pending changesets on main. Merging that pull request consumes the
 # changesets and bumps each package's version. It does not tag or publish:
 # the signed tag that publish.yml needs is still cut by hand (RELEASING.md).
+#
+# The steps are plain shell rather than changesets/action: that action is not
+# on this repo's allowed-actions list, so the run failed before its first job.
 
 on:
   push:
@@ -28,22 +31,57 @@ jobs:
       packages: read
     timeout-minutes: 10
 
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_BRANCH: changeset-release/main
+
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Setup pnpm, Node and dependencies
         uses: ./.github/actions/setup-pnpm-node
         with:
           node-auth-token: ${{ secrets.GITHUB_TOKEN }}
 
+      # Stops here, with no release branch touched, when no changeset is pending.
+      - name: Check for pending changesets
+        id: pending
+        run: |
+          count=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l | tr -d ' ')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Consume pending changesets into package versions
+        if: steps.pending.outputs.count != '0'
+        run: pnpm version-packages
+
+      # Rebuilds the release branch from main every run, as changesets/action
+      # did, so it carries exactly one commit on top of main.
+      - name: Commit the version bump to the release branch
+        if: steps.pending.outputs.count != '0'
+        id: commit
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git checkout -B "$RELEASE_BRANCH"
+          git add -A
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore: version packages"
+          git push --force origin "$RELEASE_BRANCH"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
       - name: Open or update the release pull request
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        with:
-          version: pnpm version-packages
-          title: 'chore: version packages'
-          commit: 'chore: version packages'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        if: steps.pending.outputs.count != '0' && steps.commit.outputs.changed == 'true'
+        run: |
+          body='Opened by the release workflow from the pending changesets on main. Merging it consumes them and bumps each package version. It does not tag or publish: see RELEASING.md.'
+          existing=$(gh pr list --head "$RELEASE_BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --title 'chore: version packages' --body "$body"
+          else
+            gh pr create --base main --head "$RELEASE_BRANCH" --title 'chore: version packages' --body "$body"
+          fi
