@@ -17,7 +17,8 @@ declare module 'vitest' {
 
 // Clear the body between tests, or leftover nodes cause duplicate-id false positives.
 afterEach(() => {
-  // Node-environment tests have no document, and this setup file runs for them too.
+  // Some files run with `@vitest-environment node` (no document), and this setup file
+  // still runs for them, so the guard is required, not dead code.
   if (typeof document !== 'undefined') {
     document.body.innerHTML = '';
   }

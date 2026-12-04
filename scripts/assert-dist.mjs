@@ -1,11 +1,9 @@
 #!/usr/bin/env node
-// Fails when a package whose `files` lists `dist` would ship without its
-// build output. `pnpm pack` takes whatever `dist/` holds at that moment, so a
-// missing or empty `dist/` produces a tarball with only package.json, and
-// nothing else in the release flow notices. This checks the package
-// directory, and optionally the packed tarball's own entry list, before the
-// tarball is attested or published.
-//
+// Fails when a package whose `files` lists `dist` would ship without its build
+// output: `pnpm pack` takes whatever `dist/` holds, so an empty `dist/` makes a
+// tarball with only package.json. Checks the package directory and, optionally,
+// the tarball's entry list, before attestation or publish.
+
 // Usage: node scripts/assert-dist.mjs <packageDir> [tarball]
 
 import { execFileSync } from 'node:child_process';
@@ -44,9 +42,8 @@ export function assertDistPresent(packageDir) {
 }
 
 /**
- * Throws when `files` names dist and the tarball's entry list (as `tar -tzf`
- * prints it) holds no file under dist/. Directory entries (trailing slash)
- * do not count: an empty dist/ directory still ships nothing.
+ * Throws when `files` names dist and the tarball's entry list (`tar -tzf`) holds no
+ * file under dist/. Directory entries do not count: an empty dist/ ships nothing.
  */
 export function assertPackedDist(entries, pkg) {
   if (!distIsPackaged(pkg)) return;

@@ -2,9 +2,8 @@ import * as React from 'react';
 import type { DesignTokens } from '@branchleft/components';
 
 /**
- * Storybook-only documentation view of a brand's token set. Not exported
- * from any package: it exists so `pnpm build:storybook` shows both brands'
- * tokens, and renders ALL_CAPS placeholders wherever real copy would go.
+ * Storybook-only doc view of a brand's token set, so `pnpm build:storybook` shows both
+ * brands' tokens. Not exported from any package; ALL_CAPS placeholders stand in for copy.
  */
 export interface DesignTokensDocsProps {
   readonly tokens: DesignTokens;
