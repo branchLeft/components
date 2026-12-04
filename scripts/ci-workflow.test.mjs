@@ -191,7 +191,7 @@ describe('ci.yml job timeout', () => {
   // The `ci` job's timeout: the 4-space `timeout-minutes` between `  ci:` and
   // its `    steps:`. Playwright's bound is the job timeout now, since a
   // composite step takes no timeout-minutes.
-  it('holds the 10-minute job timeout', () => {
+  it('holds the 15-minute job timeout', () => {
     const lines = ci.split('\n');
     const start = lines.findIndex((line) => line === '  ci:');
     const steps = lines.findIndex((line, i) => i > start && line === '    steps:');
@@ -200,6 +200,6 @@ describe('ci.yml job timeout', () => {
       .map((line) => /^ {4}timeout-minutes: (\d+)$/.exec(line))
       .find((m) => m !== null);
     expect(hit).toBeDefined();
-    expect(Number(hit[1])).toBe(10);
+    expect(Number(hit[1])).toBe(15);
   });
 });
