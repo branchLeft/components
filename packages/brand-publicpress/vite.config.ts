@@ -1,25 +1,45 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { extractFontsPlugin } from '../build-fonts/src/extractFontsPlugin';
+import { extractFontsPlugin, type FontFile } from '../build-fonts/src/extractFontsPlugin';
 import path from 'path';
 
-// Font families, in the order their @font-face rules declare them in
-// styles/fonts.css; extractFontsPlugin matches data URIs by that order.
-const FONT_FILES = [
-  'Jost/Jost-Variable.woff2',
-  'Jost/Jost-Italic-Variable.woff2',
-  'CourierPrime/CourierPrime-Regular.woff2',
-  'CourierPrime/CourierPrime-Italic.woff2',
-  'CourierPrime/CourierPrime-Bold.woff2',
-  'CourierPrime/CourierPrime-BoldItalic.woff2',
+// The two font families this package ships (see styles/fonts.css), in the
+// exact order their @font-face rules declare them there —
+// `extractFontsPlugin` below relies on that order to match each base64 data
+// URI Vite produces back to the real source file it came from.
+const FONT_FILES: FontFile[] = [
+  {
+    dest: 'Jost/Jost-Variable.woff2',
+    source: '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2',
+  },
+  {
+    dest: 'Jost/Jost-Italic-Variable.woff2',
+    source: '@fontsource-variable/jost/files/jost-latin-wght-italic.woff2',
+  },
+  {
+    dest: 'CourierPrime/CourierPrime-Regular.woff2',
+    source: '@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff2',
+  },
+  {
+    dest: 'CourierPrime/CourierPrime-Italic.woff2',
+    source: '@fontsource/courier-prime/files/courier-prime-latin-400-italic.woff2',
+  },
+  {
+    dest: 'CourierPrime/CourierPrime-Bold.woff2',
+    source: '@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff2',
+  },
+  {
+    dest: 'CourierPrime/CourierPrime-BoldItalic.woff2',
+    source: '@fontsource/courier-prime/files/courier-prime-latin-700-italic.woff2',
+  },
 ];
 
 export default defineConfig({
   plugins: [
     react(),
     extractFontsPlugin({
-      fontsDir: path.resolve(__dirname, 'src/styles/fonts'),
-      fontFiles: FONT_FILES,
+      fonts: FONT_FILES,
+      resolveFrom: __dirname,
       cssName: 'publicpress.css',
     }),
   ],

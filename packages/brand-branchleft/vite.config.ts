@@ -22,8 +22,12 @@ export default defineConfig({
   plugins: [
     react(),
     extractFontsPlugin({
-      fontsDir: path.resolve(__dirname, 'src/styles/fonts'),
-      fontFiles: FONT_FILES,
+      // Vendored copies (not npm packages): see vite.config.md for why.
+      fonts: FONT_FILES.map((relativePath) => ({
+        dest: relativePath,
+        source: path.resolve(__dirname, 'src/styles/fonts', relativePath),
+      })),
+      resolveFrom: __dirname,
       cssName: 'branchleft.css',
     }),
   ],
