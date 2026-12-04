@@ -80,6 +80,31 @@ jobs:
       - name: Storybook accessibility check
         run: node scripts/storybook-a11y-check.mjs
 
+  changeset-gate:
+    name: Changeset gate
+    # Pull requests only: it compares the PR against its base branch.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The gate diffs against the base branch, so it needs its history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Test the gate script
+        run: python3 -m unittest scripts/test_changeset_gate.py
+
+      - name: Require a changeset for released packages
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 scripts/changeset_gate.py --base "origin/$BASE_REF"
+
   verify-package-attestations:
     name: Verify package attestations
     runs-on: ubuntu-latest
