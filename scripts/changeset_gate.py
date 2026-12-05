@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Fail a pull request that changes a released package without a changeset.
-
-A released package is a workspace member under packages/ whose package.json
-is not private. A change under its directory needs at least one changeset
-added in the same diff (.changeset/*.md, README.md excluded). An empty
-changeset (`pnpm changeset --empty`) is the explicit no-release marker.
-
+"""Fail a PR that changes a released package with no changeset (`pnpm changeset --empty` opts out).
 Usage: changeset_gate.py [--base REF]   (REF defaults to origin/main)
 """
 
