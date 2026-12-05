@@ -11,9 +11,8 @@ export interface FaceCoverage {
 }
 
 /**
- * Reads a stylesheet's `@font-face` rules and returns, per face, the codepoints its files can draw.
- * A `url()` that starts with `.` is a file beside the stylesheet; any other is an npm module specifier
- * resolved from `packageRoot`.
+ * Per face, the codepoints its files can draw. A `url()` starting with `.` is a file beside
+ * the stylesheet; any other is an npm module specifier resolved from `packageRoot`.
  */
 export function faceCoverage(cssPath: string, packageRoot: string): FaceCoverage[] {
   const resolveFromPackage = createRequire(path.join(packageRoot, 'package.json')).resolve;

@@ -1,9 +1,5 @@
-"""Holds .github/workflows/release.yml to its plain-shell contract.
-
-Triggers on push to main only, no third-party action (the repo's allowed-actions
-list does not admit one), every remote action pinned to a commit SHA, job
-permissions no wider than the release-PR steps need, and no tag or publish step.
-Reads the workflow as text so it needs only the standard library.
+"""Holds .github/workflows/release.yml to plain shell: the repo's allowed-actions
+list admits no third-party action. Reads the workflow as text.
 """
 
 from __future__ import annotations

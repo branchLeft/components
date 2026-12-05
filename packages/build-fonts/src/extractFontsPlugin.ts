@@ -5,25 +5,21 @@ import { createRequire } from 'module';
 
 export interface FontFile {
   /**
-   * Where the file is written, relative to `dist/fonts/` — `<Family>/<File>.woff2`.
-   * This is the public `./fonts/*` export's contract (the website imports files by
-   * these paths), so it does not follow the font package's own file names.
+   * Written relative to `dist/fonts/` as `<Family>/<File>.woff2`. This is the public
+   * `./fonts/*` contract, so it does not follow the font package's file names.
    */
   dest: string;
   /**
-   * The file inside its npm font package, as a module specifier, e.g.
-   * `@fontsource-variable/jost/files/jost-latin-wght-normal.woff2`. The font
-   * package is a declared dependency, so Dependabot and the SBOM track it.
-   * An absolute path instead names a vendored copy, whose `OFL.txt` sits beside it.
+   * The file inside its npm font package, e.g. `@fontsource-variable/jost/files/jost-latin-wght-normal.woff2`.
+   * An absolute path names a vendored copy, whose `OFL.txt` sits beside it.
    */
   source: string;
 }
 
 export interface ExtractFontsOptions {
   /**
-   * The brand's font files, in the exact order their @font-face rules are
-   * declared in the brand's fonts.css. The plugin relies on that order to match
-   * each base64 data URI Vite produces back to the real file it came from.
+   * In the order their @font-face rules appear in fonts.css: the plugin matches
+   * each base64 data URI back to its file by position.
    */
   fonts: readonly FontFile[];
   /** The stylesheet Vite writes to the output dir, e.g. `branchleft.css`. */
@@ -51,9 +47,8 @@ export function resolveLicence(resolve: (specifier: string) => string, pkg: stri
 }
 
 /**
- * Emits every font as its own file under `dist/fonts/`, addressed by a plain relative `url()` from the
- * brand's stylesheet, copying each from the npm font package it is declared against. How, and why it
- * runs in `writeBundle`, is in extractFontsPlugin.md beside this folder's package.json.
+ * Emits each font under `dist/fonts/` at a relative `url()`. It copies in `writeBundle`,
+ * after Vite has written the stylesheet.
  */
 export function extractFontsPlugin({ fonts, cssName, resolveFrom }: ExtractFontsOptions): Plugin {
   const resolve = createRequire(path.join(resolveFrom, 'package.json')).resolve;
