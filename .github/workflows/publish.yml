@@ -169,7 +169,7 @@ jobs:
       - name: Attest @branchleft/components
         id: attest_components
         if: steps.pack.outputs.components != ''
-        uses: branchLeft/github-workflows/.github/actions/attest-npm-tarball@97d842affb6ca6a556cc727d1a56dcac15db76af # v1.3.4
+        uses: branchLeft/github-workflows/.github/actions/attest-npm-tarball@5bf9d8dc8cf9cb5a119d9e78be83a5bfc6dacc9a # v1.4.0
         with:
           tarball: ${{ steps.pack.outputs.components }}
           repo: branchLeft/components
@@ -179,7 +179,7 @@ jobs:
       - name: Attest @branchleft/brand-branchleft
         id: attest_brand_branchleft
         if: steps.pack.outputs.brand-branchleft != ''
-        uses: branchLeft/github-workflows/.github/actions/attest-npm-tarball@97d842affb6ca6a556cc727d1a56dcac15db76af # v1.3.4
+        uses: branchLeft/github-workflows/.github/actions/attest-npm-tarball@5bf9d8dc8cf9cb5a119d9e78be83a5bfc6dacc9a # v1.4.0
         with:
           tarball: ${{ steps.pack.outputs.brand-branchleft }}
           repo: branchLeft/components
@@ -189,7 +189,7 @@ jobs:
       - name: Attest @branchleft/brand-publicpress
         id: attest_brand_publicpress
         if: steps.pack.outputs.brand-publicpress != ''
-        uses: branchLeft/github-workflows/.github/actions/attest-npm-tarball@97d842affb6ca6a556cc727d1a56dcac15db76af # v1.3.4
+        uses: branchLeft/github-workflows/.github/actions/attest-npm-tarball@5bf9d8dc8cf9cb5a119d9e78be83a5bfc6dacc9a # v1.4.0
         with:
           tarball: ${{ steps.pack.outputs.brand-publicpress }}
           repo: branchLeft/components
