@@ -7,6 +7,22 @@ name: Release
 #
 # The steps are plain shell rather than changesets/action: that action is not
 # on this repo's allowed-actions list, so the run failed before its first job.
+#
+# The branch is pushed and the pull request opened with a GitHub App
+# installation token, not GITHUB_TOKEN. The repository setting "Allow GitHub
+# Actions to create and approve pull requests" is off, so GITHUB_TOKEN cannot
+# open a pull request; and a pull request opened with GITHUB_TOKEN starts no
+# pull_request workflow, so its required checks were never reported until a
+# person closed and reopened it. One opened by an App starts them. The App is
+# branchleft-release, the one standards and github-workflows use. The token
+# comes from the `release-pr` environment's variable RELEASE_APP_ID and secret
+# RELEASE_APP_PRIVATE_KEY. The environment is limited to `main` and has no
+# reviewer, so a pull request's code never holds the key and the run needs no
+# approval. The owner creates the environment, places the values and installs
+# the App on this repository.
+#
+# GITHUB_TOKEN is kept for the one thing it still does here: reading the
+# @branchleft packages from GitHub Packages during the install.
 
 on:
   push:
@@ -23,23 +39,25 @@ jobs:
   release-pr:
     name: Open or update the release pull request
     runs-on: ubuntu-latest
+    # Nothing here writes with GITHUB_TOKEN; every write uses the App token.
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
       # pnpm fetches @branchleft/tsconfig and prettier-config from GitHub
       # Packages, which rejects a token without this scope (see ci.yml).
       packages: read
     timeout-minutes: 10
+    environment: release-pr
 
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       RELEASE_BRANCH: changeset-release/main
 
     steps:
+      # No credential is stored in the checkout. The one push below passes the
+      # App token to that step only.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Setup pnpm, Node and dependencies
         uses: ./.github/actions/setup-pnpm-node
@@ -53,15 +71,40 @@ jobs:
           count=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l | tr -d ' ')
           echo "count=$count" >> "$GITHUB_OUTPUT"
 
+      - name: Fail visibly when the App is not set up
+        if: steps.pending.outputs.count != '0'
+        env:
+          APP_ID: ${{ vars.RELEASE_APP_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APP_ID" ]; then
+            echo "::error::the release-pr environment has no RELEASE_APP_ID; no release pull request can be opened"
+            exit 1
+          fi
+
       - name: Consume pending changesets into package versions
         if: steps.pending.outputs.count != '0'
         run: pnpm version-packages
+
+      - name: Mint the release token
+        if: steps.pending.outputs.count != '0'
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
 
       # Rebuilds the release branch from main every run, as changesets/action
       # did, so it carries exactly one commit on top of main.
       - name: Commit the version bump to the release branch
         if: steps.pending.outputs.count != '0'
         id: commit
+        env:
+          APP_TOKEN: ${{ steps.token.outputs.token }}
         run: |
           if [ -z "$(git status --porcelain)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -72,11 +115,15 @@ jobs:
           git -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "chore: version packages"
-          git push --force origin "$RELEASE_BRANCH"
+          git push --force \
+            "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "$RELEASE_BRANCH"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Open or update the release pull request
         if: steps.pending.outputs.count != '0' && steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
         run: |
           body='Opened by the release workflow from the pending changesets on main. Merging it consumes them and bumps each package version. It does not tag or publish: see RELEASING.md.'
           existing=$(gh pr list --head "$RELEASE_BRANCH" --base main --state open --json number --jq '.[0].number // empty')
