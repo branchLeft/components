@@ -41,16 +41,31 @@ class ReleaseWorkflowTest(unittest.TestCase):
                 continue
             self.assertRegex(ref, SHA_PIN, f"{ref} is not pinned to a commit SHA")
 
-    def test_top_level_read_only_and_job_scoped_write(self) -> None:
+    def test_workflow_token_is_read_only_and_every_write_uses_the_app_token(self) -> None:
         self.assertRegex(self.code, r"(?m)^permissions:\n {2}contents: read\n")
         start = self.code.index("    permissions:")
         end = self.code.index("    timeout-minutes")
         job = self.code[start:end]
-        self.assertIn("contents: write", job)
-        self.assertIn("pull-requests: write", job)
+        self.assertIn("contents: read", job)
         self.assertIn("packages: read", job)
-        for extra in ("id-token", "attestations", "checks:"):
+        self.assertNotIn("write", job)
+        for extra in ("id-token", "attestations", "checks:", "pull-requests"):
             self.assertNotIn(extra, job)
+
+    def test_the_release_pull_request_is_opened_with_the_app_token(self) -> None:
+        self.assertRegex(self.code, r"(?m)^    environment: release-pr$")
+        self.assertIn("uses: actions/create-github-app-token@", self.code)
+        self.assertIn("app-id: ${{ vars.RELEASE_APP_ID }}", self.code)
+        self.assertIn("private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}", self.code)
+        self.assertIn("permission-contents: write", self.code)
+        self.assertIn("permission-pull-requests: write", self.code)
+        self.assertIn("GH_TOKEN: ${{ steps.token.outputs.token }}", self.code)
+        self.assertRegex(self.code, r"(?m)^ {10}persist-credentials: false$")
+        # GITHUB_TOKEN is kept only to read the private registry during the install.
+        self.assertEqual(
+            self.code.count("secrets.GITHUB_TOKEN"), 1, "only the package install uses GITHUB_TOKEN"
+        )
+        self.assertIn("node-auth-token: ${{ secrets.GITHUB_TOKEN }}", self.code)
 
     def test_versions_with_repo_script_and_never_tags_or_publishes(self) -> None:
         self.assertIn("run: pnpm version-packages", self.code)
