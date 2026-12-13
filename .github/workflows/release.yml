@@ -21,6 +21,11 @@ name: Release
 # approval. The owner creates the environment, places the values and installs
 # the App on this repository.
 #
+# Because CI now runs on that pull request, the changeset gate must let it
+# through: scripts/changeset_gate.py exempts head branch changeset-release/main
+# opened by `branchleft-release[bot]` whose whole diff is a version bump,
+# changelog writes and changeset deletes, and nothing else.
+#
 # GITHUB_TOKEN is kept for the one thing it still does here: reading the
 # @branchleft packages from GitHub Packages during the install.
 
