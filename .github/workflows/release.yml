@@ -113,7 +113,9 @@ jobs:
         # scripts/release_commit.py builds the commit through the API: a commit
         # the runner makes itself is unsigned, and the default branch requires
         # signatures. GitHub signs a commit the App creates that way.
-        run: python3 scripts/release_commit.py --repo "$GITHUB_REPOSITORY" --branch "$RELEASE_BRANCH" --message "chore: version packages"
+        run: |
+          python3 scripts/release_commit.py --repo "$GITHUB_REPOSITORY" \
+            --branch "$RELEASE_BRANCH" --message "chore: version packages"
 
       - name: Open or update the release pull request
         if: steps.pending.outputs.count != '0' && steps.commit.outputs.changed == 'true'
