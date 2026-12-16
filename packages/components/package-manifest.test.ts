@@ -16,13 +16,13 @@ const manifest: Manifest = JSON.parse(
 // keep installing.
 const PEER_LIBRARIES: Record<string, string> = {
   'framer-motion': '^13.0.0 || ^14.0.0',
-  'lucide-react': '^1.70.0',
+  'lucide-react': '^1.90.0',
 };
 
 // Dev ranges: what this repo builds and tests against.
 const DEV_LIBRARIES: Record<string, string> = {
   'framer-motion': '^14.14.0',
-  'lucide-react': '^1.70.0',
+  'lucide-react': '^1.90.0',
 };
 
 describe('package.json declares the libraries the consumer must install', () => {
