@@ -60,7 +60,7 @@ jobs:
         run: pnpm type-check
 
       - name: Release workflow contract
-        run: python3 -m unittest scripts/test_release_workflow.py
+        run: python3 -m unittest scripts/test_release_workflow.py scripts/test_release_commit.py
 
       - name: Unit tests
         run: pnpm test:unit
