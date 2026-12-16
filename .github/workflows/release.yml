@@ -120,8 +120,14 @@ jobs:
           git -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "chore: version packages"
-          git push --force \
-            "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+          # The token travels in the environment only (git config via
+          # GIT_CONFIG_* env vars), never in the push URL or argv.
+          AUTH_B64=$(printf 'x-access-token:%s' "$APP_TOKEN" | base64 -w0)
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}" \
+            git push --force \
+            "https://github.com/${GITHUB_REPOSITORY}.git" \
             "$RELEASE_BRANCH"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
