@@ -137,6 +137,7 @@ const SABOTAGE: ReadonlyArray<readonly [string, string]> = [
   ['**/AUTHORISATIONS.md', 'AUTHORISATIONS.md'],
   ['/scripts/release-plan.mjs', 'scripts/release-plan.mjs'],
   ['/scripts/assert-dist*', 'scripts/assert-dist.mjs'],
+  ['/scripts/release_commit.py', 'scripts/release_commit.py'],
   ['**/*ruleset*.json', 'tools/main-ruleset.json'],
   ['/LICENSE', 'LICENSE'],
   ['/README.md', 'README.md'],
