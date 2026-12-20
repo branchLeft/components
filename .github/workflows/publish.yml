@@ -31,39 +31,28 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # A lightweight tag can carry a merge commit's GitHub-verified web-flow
-      # signature without the tag itself ever being signed by anyone — GitHub
-      # checks the commit's signature, not the tag object's. Reading the tag
-      # object's own verification status from the API is the only way to tell
-      # the two apart, so it runs first, before anything is built against it.
-      - name: Assert the tag is annotated and signed
+      # signature without the tag itself ever being signed by anyone. The tool
+      # reads the tag object's own facts and accepts a signed annotated tag, or
+      # an annotated tag the branchleft-release App created on a verified commit
+      # on main (scripts/release_tag.py). Anything else is refused.
+      - name: Assert the tag is annotated and signed, or App-created on main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          type=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" -q '.object.type')
-          if [ "$type" != "tag" ]; then
-            echo "::error::$TAG is a lightweight tag. RELEASING.md requires a signed annotated tag (git tag -s)."
-            exit 1
-          fi
-
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" -q '.object.sha')
-          verified=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" -q '.verification.verified')
-          if [ "$verified" != "true" ]; then
-            reason=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" -q '.verification.reason')
-            echo "::error::$TAG's own signature did not verify ($reason)."
-            exit 1
-          fi
+          # The login of the actor whose push created the tag, set by GitHub on the
+          # event. The tool never reads it from the tag object, which a tag author writes.
+          SENDER: ${{ github.event.sender.login }}
+        run: python3 scripts/check_release_tag.py --repo "$GITHUB_REPOSITORY" --tag "$TAG" --sender "$SENDER"
 
       # This workflow triggers on the tag push, a separate event from the `ci`
       # run against the same commit on main, so there's no job to `needs:`
       # across them — the only link is the commit SHA, queried here directly.
       # Matched by job name rather than the workflow run's overall conclusion,
       # so an unrelated Storybook deploy failure can't block a publish that CI
-      # itself passed. Fails fast rather than waiting: the release flow tags
-      # only after watching CI go green on main, so by the time a tag lands
-      # here the run should already be complete — if it isn't, re-running this
-      # job after CI finishes is cheaper than a runner sitting in a poll loop.
+      # itself passed. The release flow cuts its tag only after CI on the commit
+      # is green (release.yml cut-tag, release_tag.py wait-ci), so this check
+      # passes at once there. It stays as the guard: a tag pushed by hand, or
+      # before CI ends, fails here and needs a re-run after CI finishes.
       - name: Require a green CI run for the tagged commit
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
