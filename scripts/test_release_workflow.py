@@ -61,9 +61,10 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertIn("permission-pull-requests: write", self.code)
         self.assertIn("GH_TOKEN: ${{ steps.token.outputs.token }}", self.code)
         self.assertRegex(self.code, r"(?m)^ {10}persist-credentials: false$")
-        # GITHUB_TOKEN is kept only to read the private registry during the install.
+        # GITHUB_TOKEN is kept only for reads: the private registry during the install,
+        # and the release-merge detection in cut-tag (read-only, no write).
         self.assertEqual(
-            self.code.count("secrets.GITHUB_TOKEN"), 1, "only the package install uses GITHUB_TOKEN"
+            self.code.count("secrets.GITHUB_TOKEN"), 2, "only the install and the read-only detect use GITHUB_TOKEN"
         )
         self.assertIn("node-auth-token: ${{ secrets.GITHUB_TOKEN }}", self.code)
 

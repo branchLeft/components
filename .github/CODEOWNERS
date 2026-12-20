@@ -41,6 +41,9 @@
 /scripts/assert-dist*                   @branchLeft/branchleft-admin
 # The release workflow runs this with the release App token (RELEASE_APP_PRIVATE_KEY).
 /scripts/release_commit.py              @branchLeft/branchleft-admin
+# The cut-tag job runs release_tag.py with the App token; publish.yml's tag check is check_release_tag.py.
+/scripts/release_tag.py                  @branchLeft/branchleft-admin
+/scripts/check_release_tag.py            @branchLeft/branchleft-admin
 
 # 4. Human-facing text: licence and trade-mark text.
 /LICENSE                                @branchLeft/branchleft-admin

@@ -24,7 +24,7 @@ Publishing to GitHub Packages ([.github/workflows/publish.yml](.github/workflows
 
 ### Choosing the tag name
 
-Pick anything matching `v[0-9]+.[0-9]+.[0-9]+` that isn't already used â€” there's no rule tying it to a package version. A simple running counter (`v0.5.0`, `v0.6.0`, ...) is fine; it's a release-train number, not a package version.
+CI picks it: after the release pull request merges, the `cut-tag` job in [.github/workflows/release.yml](.github/workflows/release.yml) cuts the next minor after the highest existing `vX.Y.Z` (`scripts/release_tag.py`). It is a release-train number, not a package version.
 
 ### Writing the tag message
 
@@ -41,7 +41,7 @@ List **every** package whose `package.json` version changed since the last tag â
 
 ### Creating and pushing the tag
 
-Release tags are protected: once pushed, a tag cannot be deleted, moved, or force-pushed, and must carry a valid signature. Create tags as annotated and signed, not with `gh release create` alone (which creates a lightweight, unsigned tag):
+Normally no one does this: the `cut-tag` job cuts the tag as the `branchleft-release` App on the release pull request's merge commit, with the message above. An App-created tag is accepted by `scripts/check_release_tag.py` only on a verified commit on main. Release tags are protected: once pushed, a tag cannot be deleted, moved, or force-pushed. By hand, create the tag as annotated and signed, not with `gh release create` alone (which creates a lightweight, unsigned tag):
 
 ```bash
 git tag -s vX.Y.Z -m "$(cat <<'EOF'

@@ -2,8 +2,13 @@ name: Release
 
 # Keeps one "Version Packages" pull request open and up to date from the
 # pending changesets on main. Merging that pull request consumes the
-# changesets and bumps each package's version. It does not tag or publish:
-# the signed tag that publish.yml needs is still cut by hand (RELEASING.md).
+# changesets and bumps each package's version.
+#
+# After that pull request merges, the cut-tag job cuts the next vX.Y.Z on its
+# merge commit (scripts/release_tag.py) with the App token. Its message lists
+# every bumped package as name@version, which publish.yml checks against the
+# registry. An App-token tag starts publish.yml; a GITHUB_TOKEN one would not.
+# If the App is not set up, cut-tag skips with a notice and cuts nothing.
 #
 # The steps are plain shell rather than changesets/action: that action is not
 # on this repo's allowed-actions list, so the run failed before its first job.
@@ -129,3 +134,70 @@ jobs:
           else
             gh pr create --base main --head "$RELEASE_BRANCH" --title 'chore: version packages' --body "$body"
           fi
+
+  # Its own job, so it never runs version-packages. Each push has its own group,
+  # so a queued release merge is never replaced by a later push's run.
+  cut-tag:
+    name: Cut the release tag on a merged release pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    timeout-minutes: 10
+    environment: release-pr
+    concurrency:
+      group: release-tag-${{ github.sha }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Without the App's variable and secret there is no token to cut with.
+      # The job skips with a notice; it does not fail the push to main.
+      - name: Check the release App is set up
+        id: app
+        env:
+          APP_ID: ${{ vars.RELEASE_APP_ID }}
+          APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
+            echo "::notice::release-pr has no RELEASE_APP_ID or RELEASE_APP_PRIVATE_KEY; no release tag is cut"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # cut=true only when this commit is the merge of the release pull request.
+      # Reads no release credential.
+      - name: Detect a merged release pull request
+        id: released
+        if: steps.app.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: python3 scripts/release_tag.py detect --repo "$REPOSITORY" --sha "$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Mint the release token
+        if: steps.released.outputs.cut == 'true'
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
+      # Cuts vX.Y.Z on this merge commit, annotated, through the App token. It
+      # refuses to run on any other commit.
+      - name: Cut the release tag
+        if: steps.released.outputs.cut == 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: python3 scripts/release_tag.py cut --repo "$REPOSITORY" --sha "$SHA"
