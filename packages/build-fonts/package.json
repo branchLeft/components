@@ -4,6 +4,6 @@
   "description": "Private build-time helper shared by the brand packages' vite configs. Not published.",
   "type": "module",
   "devDependencies": {
-    "vite": "^6.4.3"
+    "vite": "^6.4.6"
   }
 }
