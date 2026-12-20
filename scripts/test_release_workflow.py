@@ -64,7 +64,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
         # GITHUB_TOKEN is kept only for reads: the private registry during the install,
         # and the release-merge detection in cut-tag (read-only, no write).
         self.assertEqual(
-            self.code.count("secrets.GITHUB_TOKEN"), 2, "only the install and the read-only detect use GITHUB_TOKEN"
+            self.code.count("secrets.GITHUB_TOKEN"), 3, "only the install, the read-only detect and the CI wait use GITHUB_TOKEN"
         )
         self.assertIn("node-auth-token: ${{ secrets.GITHUB_TOKEN }}", self.code)
 
@@ -77,6 +77,22 @@ class ReleaseWorkflowTest(unittest.TestCase):
     def test_cut_tag_has_a_per_run_concurrency_group(self) -> None:
         cut = self.code[self.code.index("  cut-tag:") :]
         self.assertRegex(cut, r"(?m)^    concurrency:\n {6}group: release-tag-\$\{\{ github\.run_id \}\}\n")
+
+    def test_cut_waits_for_ci_after_detect_and_before_the_token(self) -> None:
+        cut = self.code[self.code.index("  cut-tag:") :]
+        detect = cut.index("      - name: Detect a merged release pull request")
+        wait = cut.index("      - name: Wait for CI on the merge commit")
+        mint = cut.index("      - name: Mint the release token")
+        self.assertLess(detect, wait)
+        self.assertLess(wait, mint)
+        self.assertIn("if: steps.released.outputs.cut == 'true'", cut[wait:mint])
+        self.assertIn("wait-ci --repo", cut[wait:mint])
+
+    def test_cut_tag_reads_checks_and_writes_nothing(self) -> None:
+        cut = self.code[self.code.index("  cut-tag:") :]
+        block = cut[: cut.index("    timeout-minutes")]
+        self.assertIn("checks: read", block)
+        self.assertNotIn("write", block)
 
     def test_versions_with_repo_script_and_never_tags_or_publishes(self) -> None:
         self.assertIn("run: pnpm version-packages", self.code)

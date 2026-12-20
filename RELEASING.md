@@ -41,7 +41,7 @@ List **every** package whose `package.json` version changed since the last tag â
 
 ### Creating and pushing the tag
 
-Normally no one does this: the `cut-tag` job cuts the tag as the `branchleft-release` App on the release pull request's merge commit, with the message above. An App-created tag is accepted by `scripts/check_release_tag.py` only on a verified commit on main. Release tags are protected: once pushed, a tag cannot be deleted, moved, or force-pushed. By hand, create the tag as annotated and signed, not with `gh release create` alone (which creates a lightweight, unsigned tag):
+Normally no one does this: after the release pull request merges, the `cut-tag` job waits for CI on the merge commit to pass (up to 30 minutes), then cuts the tag as the `branchleft-release` App, with the message above. A red, cancelled or unfinished CI cuts nothing, and re-running `cut-tag` is safe. An App-created tag is accepted by `scripts/check_release_tag.py` only on a verified commit on main. Release tags are protected: once pushed, a tag cannot be deleted, moved, or force-pushed. By hand, create the tag as annotated and signed, not with `gh release create` alone (which creates a lightweight, unsigned tag):
 
 ```bash
 git tag -s vX.Y.Z -m "$(cat <<'EOF'

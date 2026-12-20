@@ -2,6 +2,7 @@
 """Detect or cut the release tag for a merged release pull request.
 
   detect --repo ORG/REPO --sha SHA   prints cut=true and tag=vX.Y.Z, or cut=false.
+  wait-ci --repo ORG/REPO --sha SHA  returns when the CI check on SHA is green; fails otherwise.
   cut --repo ORG/REPO --sha SHA      creates the annotated tag on SHA with the App token.
 
 The packages here version independently (Changesets), so the tag is a release
@@ -24,6 +25,8 @@ import json
 import re
 import subprocess
 import sys
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -32,10 +35,19 @@ from check_release_tag import APP_TAGGER_EMAIL_SUFFIX, APP_TAGGER_NAME
 RELEASE_HEAD = "changeset-release/main"
 TAG_PATTERN = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 FIRST_TAG = "v0.1.0"
+# The CI check publish.yml requires on the tagged commit. publish.yml's own step
+# matches this name; a test holds the two equal, so they cannot drift.
+CI_CHECK_NAME = "Lint, Format & Test"
+WAIT_INTERVAL_SECONDS = 30
+WAIT_TIMEOUT_SECONDS = 30 * 60
 
 
 class ReleaseError(Exception):
     """A release that must not be cut; the message says why."""
+
+
+class CiNotGreen(ReleaseError):
+    """CI on the merge commit did not pass in time; nothing is cut and a re-run is safe."""
 
 
 @dataclass(frozen=True)
@@ -150,6 +162,50 @@ def decide(
     return Decision(cut=True, tag=tag, packages=packages)
 
 
+def latest_ci_check(runs: list[dict[str, object]]) -> dict[str, object] | None:
+    """The newest run of the CI check, by id: the same pick publish.yml makes."""
+    named = [run for run in runs if run.get("name") == CI_CHECK_NAME]
+    if not named:
+        return None
+    return max(named, key=lambda run: int(str(run.get("id", 0))))
+
+
+def wait_for_ci(
+    sha: str,
+    fetch_runs: Callable[[], list[dict[str, object]]],
+    sleep: Callable[[float], None],
+    interval: int = WAIT_INTERVAL_SECONDS,
+    timeout: int = WAIT_TIMEOUT_SECONDS,
+) -> None:
+    """Return once the CI check on `sha` completed green. Raises CiNotGreen otherwise.
+
+    A missing check is polled like a running one, until the timeout: CI starts a few
+    seconds after the push, so it may not be listed yet.
+    """
+    waited = 0
+    while True:
+        check = latest_ci_check(fetch_runs())
+        if check is not None and check.get("status") == "completed":
+            conclusion = check.get("conclusion")
+            if conclusion == "success":
+                return
+            raise CiNotGreen(f"CI for {sha} ended {conclusion}; no tag is cut. A re-run of this job is safe.")
+        if waited >= timeout:
+            state = "missing" if check is None else f"still {check.get('status')}"
+            raise CiNotGreen(
+                f"CI for {sha} is {state} after {timeout // 60} minutes; no tag is cut. A re-run of this job is safe."
+            )
+        sleep(interval)
+        waited += interval
+
+
+def ci_check_runs(repo: str, sha: str) -> list[dict[str, object]]:
+    loaded = gh_api("GET", f"repos/{repo}/commits/{sha}/check-runs?per_page=100", {})
+    if not isinstance(loaded, dict) or not isinstance(loaded.get("check_runs"), list):
+        raise ReleaseError(f"check-runs for {sha} did not return a list")
+    return [run for run in loaded["check_runs"] if isinstance(run, dict)]
+
+
 def app_tagger(tagger: object) -> bool:
     """Whether a tag object's tagger is the release App's identity, as check_release_tag.py judges it."""
     if not isinstance(tagger, dict):
@@ -238,7 +294,7 @@ def cut(repo: str, sha: str, root: Path) -> Decision:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Detect or cut the release tag for a merged release pull request.")
-    parser.add_argument("command", choices=("detect", "cut"))
+    parser.add_argument("command", choices=("detect", "wait-ci", "cut"))
     parser.add_argument("--repo", required=True)
     parser.add_argument("--sha", required=True)
     parser.add_argument("--root", default=".", type=Path)
@@ -252,10 +308,14 @@ def main(argv: list[str]) -> int:
             if decision.cut:
                 print(f"tag={decision.tag}")
             return 0
+        if args.command == "wait-ci":
+            wait_for_ci(args.sha, lambda: ci_check_runs(args.repo, args.sha), time.sleep)
+            print(f"CI check {CI_CHECK_NAME!r} is green on {args.sha}")
+            return 0
         decision = cut(args.repo, args.sha, args.root)
         print(f"cut {decision.tag} on {args.sha}")
         return 0
-    except ReleaseError as error:
+    except ReleaseError as error:  # CiNotGreen is a ReleaseError
         print(f"::error::{error}", file=sys.stderr)
         return 1
 

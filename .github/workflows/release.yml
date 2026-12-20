@@ -4,8 +4,9 @@ name: Release
 # pending changesets on main. Merging that pull request consumes the
 # changesets and bumps each package's version.
 #
-# After that pull request merges, the cut-tag job cuts the next vX.Y.Z on its
-# merge commit (scripts/release_tag.py) with the App token. Its message lists
+# After that pull request merges, the cut-tag job waits for CI on its merge
+# commit to pass, then cuts the next vX.Y.Z on it (scripts/release_tag.py) with
+# the App token. Its message lists
 # every bumped package as name@version, which publish.yml checks against the
 # registry. An App-token tag starts publish.yml; a GITHUB_TOKEN one would not.
 # If the App is not set up, cut-tag skips with a notice and cuts nothing.
@@ -144,7 +145,10 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    timeout-minutes: 10
+      # Reads the CI check on the merge commit (release_tag.py wait-ci).
+      checks: read
+    # 30 minutes of waiting for CI, then the cut.
+    timeout-minutes: 45
     environment: release-pr
     # Per run, as ghost-platform#1516: GitHub keeps one pending run per group and
     # replaces an older pending one, so a shared group could drop a release cut.
@@ -183,6 +187,17 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: python3 scripts/release_tag.py detect --repo "$REPOSITORY" --sha "$SHA" >> "$GITHUB_OUTPUT"
+
+      # Only a release merge waits: an ordinary push to main never reaches this step.
+      # The tag is cut after CI on this commit is green, so publish.yml's own CI
+      # check passes at once. Red, cancelled, missing or timed out cuts nothing.
+      - name: Wait for CI on the merge commit
+        if: steps.released.outputs.cut == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: python3 scripts/release_tag.py wait-ci --repo "$REPOSITORY" --sha "$SHA"
 
       - name: Mint the release token
         if: steps.released.outputs.cut == 'true'

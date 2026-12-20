@@ -49,10 +49,10 @@ jobs:
       # across them — the only link is the commit SHA, queried here directly.
       # Matched by job name rather than the workflow run's overall conclusion,
       # so an unrelated Storybook deploy failure can't block a publish that CI
-      # itself passed. Fails fast rather than waiting: the release flow tags
-      # only after watching CI go green on main, so by the time a tag lands
-      # here the run should already be complete — if it isn't, re-running this
-      # job after CI finishes is cheaper than a runner sitting in a poll loop.
+      # itself passed. The release flow cuts its tag only after CI on the commit
+      # is green (release.yml cut-tag, release_tag.py wait-ci), so this check
+      # passes at once there. It stays as the guard: a tag pushed by hand, or
+      # before CI ends, fails here and needs a re-run after CI finishes.
       - name: Require a green CI run for the tagged commit
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

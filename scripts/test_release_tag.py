@@ -113,5 +113,64 @@ class AppTaggerTest(unittest.TestCase):
         self.assertFalse(rt.app_tagger({"name": "someone", "email": "x@example.com"}))
 
 
+class WaitForCiTest(unittest.TestCase):
+    """A cut waits for CI on its commit; only a green check lets it through."""
+
+    def test_cut_happens_only_after_pending_ci_turns_green(self) -> None:
+        running = [{"id": 1, "name": rt.CI_CHECK_NAME, "status": "in_progress", "conclusion": None}]
+        green = [{"id": 1, "name": rt.CI_CHECK_NAME, "status": "completed", "conclusion": "success"}]
+        events: list[str] = []
+        answers = iter([running, running, green])
+
+        def fetch() -> list[dict[str, object]]:
+            events.append("poll")
+            return next(answers)
+
+        def sleep(seconds: float) -> None:
+            events.append(f"sleep{int(seconds)}")
+
+        rt.wait_for_ci(SHA, fetch, sleep, interval=30, timeout=1800)
+        events.append("cut")
+        self.assertEqual(events, ["poll", "sleep30", "poll", "sleep30", "poll", "cut"])
+
+    def test_red_ci_refuses_and_never_reaches_the_cut(self) -> None:
+        failed = [{"id": 1, "name": rt.CI_CHECK_NAME, "status": "completed", "conclusion": "failure"}]
+        with self.assertRaises(rt.CiNotGreen) as raised:
+            rt.wait_for_ci(SHA, lambda: failed, lambda _s: None)
+        self.assertIn("no tag is cut", str(raised.exception))
+        self.assertIn("re-run", str(raised.exception))
+
+    def test_cancelled_ci_refuses(self) -> None:
+        cancelled = [{"id": 1, "name": rt.CI_CHECK_NAME, "status": "completed", "conclusion": "cancelled"}]
+        with self.assertRaises(rt.CiNotGreen):
+            rt.wait_for_ci(SHA, lambda: cancelled, lambda _s: None)
+
+    def test_missing_check_polls_until_timeout_then_refuses(self) -> None:
+        sleeps: list[float] = []
+        with self.assertRaises(rt.CiNotGreen) as raised:
+            rt.wait_for_ci(SHA, lambda: [], sleeps.append, interval=30, timeout=90)
+        self.assertEqual(sleeps, [30, 30, 30])
+        self.assertIn("missing", str(raised.exception))
+
+    def test_still_running_at_timeout_refuses(self) -> None:
+        running = [{"id": 1, "name": rt.CI_CHECK_NAME, "status": "queued", "conclusion": None}]
+        with self.assertRaises(rt.CiNotGreen) as raised:
+            rt.wait_for_ci(SHA, lambda: running, lambda _s: None, interval=30, timeout=60)
+        self.assertIn("still queued", str(raised.exception))
+
+    def test_newest_run_of_the_check_decides_as_publish_yml_does(self) -> None:
+        runs = [
+            {"id": 9, "name": rt.CI_CHECK_NAME, "status": "completed", "conclusion": "success"},
+            {"id": 12, "name": rt.CI_CHECK_NAME, "status": "completed", "conclusion": "failure"},
+            {"id": 20, "name": "Other", "status": "completed", "conclusion": "failure"},
+        ]
+        with self.assertRaises(rt.CiNotGreen):
+            rt.wait_for_ci(SHA, lambda: runs, lambda _s: None)
+
+    def test_ci_check_name_matches_publish_yml(self) -> None:
+        publish = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "publish.yml").read_text(encoding="utf-8")
+        self.assertIn(f'select(.name == "{rt.CI_CHECK_NAME}")', publish)
+
+
 if __name__ == "__main__":
     unittest.main()
