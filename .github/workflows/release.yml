@@ -41,10 +41,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: release-pr
-  cancel-in-progress: false
-
 jobs:
   release-pr:
     name: Open or update the release pull request
@@ -57,6 +53,12 @@ jobs:
       packages: read
     timeout-minutes: 10
     environment: release-pr
+    # On the job, not the workflow: a workflow-level group would also hold cut-tag,
+    # and GitHub keeps one pending run per group, so a newer push would cancel a
+    # pending release-merge cut. cut-tag has its own per-run group below.
+    concurrency:
+      group: release-pr
+      cancel-in-progress: false
 
     env:
       RELEASE_BRANCH: changeset-release/main
@@ -135,8 +137,7 @@ jobs:
             gh pr create --base main --head "$RELEASE_BRANCH" --title 'chore: version packages' --body "$body"
           fi
 
-  # Its own job, so it never runs version-packages. Each push has its own group,
-  # so a queued release merge is never replaced by a later push's run.
+  # Its own job, so it never runs version-packages.
   cut-tag:
     name: Cut the release tag on a merged release pull request
     runs-on: ubuntu-latest
@@ -145,8 +146,10 @@ jobs:
       pull-requests: read
     timeout-minutes: 10
     environment: release-pr
+    # Per run, as ghost-platform#1516: GitHub keeps one pending run per group and
+    # replaces an older pending one, so a shared group could drop a release cut.
     concurrency:
-      group: release-tag-${{ github.sha }}
+      group: release-tag-${{ github.run_id }}
       cancel-in-progress: false
 
     steps:

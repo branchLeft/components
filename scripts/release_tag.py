@@ -43,6 +43,7 @@ class Decision:
     cut: bool
     tag: str = ""
     packages: list[tuple[str, str]] = field(default_factory=list)
+    reason: str = ""
 
     def message(self) -> str:
         lines = [f"components {self.tag}", ""]
@@ -123,20 +124,28 @@ def decide(
     pulls: list[dict[str, object]],
     sha: str,
     packages: list[tuple[str, str]],
-    existing_tags: list[str],
+    tags: list[tuple[str, str]],
     pending: int,
 ) -> Decision:
-    """Cut nothing, or cut the next tag on sha. Raises when a cut would be unsafe."""
+    """Cut nothing, or cut the next tag on sha. `tags` are (name, commit sha) pairs.
+
+    Raises when a cut would be unsafe. A commit that already carries a release tag
+    is never cut again: a re-run of the same merge does nothing and says so.
+    """
     if not is_release_merge(pulls, sha):
-        return Decision(cut=False)
+        return Decision(cut=False, reason=f"{sha} is not the merge commit of a release pull request into main")
+    on_commit = sorted(name for name, commit in tags if commit == sha)
+    if on_commit:
+        return Decision(cut=False, reason=f"{sha} already carries {on_commit[0]}; no tag is cut")
     if pending:
         # A changeset still pending at the merge means the manifests here are not
         # the released ones; refuse rather than tag a version nobody reviewed.
         raise ReleaseError(f"{pending} changeset(s) pending at the release merge; no tag is cut")
     if not packages:
         raise ReleaseError(f"{sha} is a release merge that bumps no package; no tag is cut")
-    tag = next_tag(existing_tags)
-    if tag in existing_tags:
+    names = [name for name, _ in tags]
+    tag = next_tag(names)
+    if tag in names:
         raise ReleaseError(f"{tag} already exists; a tag is never moved or cut twice")
     return Decision(cut=True, tag=tag, packages=packages)
 
@@ -159,11 +168,28 @@ def gh_api(method: str, endpoint: str, fields: dict[str, str]) -> object:
     return json.loads(result.stdout)
 
 
-def existing_tags(repo: str) -> list[str]:
+def existing_tags(repo: str) -> list[tuple[str, str]]:
+    """Every vX.Y.Z-style tag as (name, commit sha). An annotated tag is read through to its commit."""
     loaded = gh_api("GET", f"repos/{repo}/git/matching-refs/tags/v", {})
     if not isinstance(loaded, list):
         raise ReleaseError("matching-refs did not return a list")
-    return [str(ref["ref"]).removeprefix("refs/tags/") for ref in loaded if isinstance(ref, dict)]
+    found: list[tuple[str, str]] = []
+    for ref in loaded:
+        if not isinstance(ref, dict) or not isinstance(ref.get("ref"), str):
+            raise ReleaseError("matching-refs entry without a ref")
+        name = str(ref["ref"]).removeprefix("refs/tags/")
+        target = ref.get("object")
+        if not isinstance(target, dict) or not isinstance(target.get("sha"), str):
+            raise ReleaseError(f"{name} has no object sha")
+        commit = str(target["sha"])
+        if target.get("type") == "tag":
+            tag_object = gh_api("GET", f"repos/{repo}/git/tags/{commit}", {})
+            inner = tag_object.get("object") if isinstance(tag_object, dict) else None
+            if not isinstance(inner, dict) or not isinstance(inner.get("sha"), str):
+                raise ReleaseError(f"{name}: annotated tag does not name a commit")
+            commit = str(inner["sha"])
+        found.append((name, commit))
+    return found
 
 
 def pulls_for(repo: str, sha: str) -> list[dict[str, object]]:
@@ -181,7 +207,7 @@ def plan(repo: str, sha: str, root: Path) -> Decision:
     """Read the merge, the manifests and the tags, then decide. Writes nothing."""
     pulls = pulls_for(repo, sha)
     if not is_release_merge(pulls, sha):
-        return Decision(cut=False)
+        return Decision(cut=False, reason=f"{sha} is not the merge commit of a release pull request into main")
     return decide(pulls, sha, bumped_packages(root, sha), existing_tags(repo), len(pending_changesets(root)))
 
 
@@ -190,7 +216,7 @@ def cut(repo: str, sha: str, root: Path) -> Decision:
         raise ReleaseError(f"checkout HEAD is not {sha}; the manifests read would not be the tagged commit")
     decision = plan(repo, sha, root)
     if not decision.cut:
-        raise ReleaseError(f"{sha} is not the merge commit of a release pull request into main")
+        raise ReleaseError(decision.reason)
     tag_object = gh_api(
         "POST",
         f"repos/{repo}/git/tags",
@@ -220,6 +246,8 @@ def main(argv: list[str]) -> int:
     try:
         if args.command == "detect":
             decision = plan(args.repo, args.sha, args.root)
+            if decision.reason:
+                print(f"::notice::{decision.reason}", file=sys.stderr)
             print(f"cut={'true' if decision.cut else 'false'}")
             if decision.cut:
                 print(f"tag={decision.tag}")

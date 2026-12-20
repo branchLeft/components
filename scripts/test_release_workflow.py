@@ -68,6 +68,16 @@ class ReleaseWorkflowTest(unittest.TestCase):
         )
         self.assertIn("node-auth-token: ${{ secrets.GITHUB_TOKEN }}", self.code)
 
+    def test_no_workflow_level_concurrency_so_a_release_cut_is_never_cancelled(self) -> None:
+        # A workflow-level group would hold cut-tag too, and GitHub keeps one pending
+        # run per group: a newer push would replace a pending release-merge cut.
+        self.assertNotRegex(self.code, r"(?m)^concurrency:")
+        self.assertRegex(self.code, r"(?m)^    concurrency:\n {6}group: release-pr\n")
+
+    def test_cut_tag_has_a_per_run_concurrency_group(self) -> None:
+        cut = self.code[self.code.index("  cut-tag:") :]
+        self.assertRegex(cut, r"(?m)^    concurrency:\n {6}group: release-tag-\$\{\{ github\.run_id \}\}\n")
+
     def test_versions_with_repo_script_and_never_tags_or_publishes(self) -> None:
         self.assertIn("run: pnpm version-packages", self.code)
         self.assertNotRegex(self.code, r"git tag|git push --tags")

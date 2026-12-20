@@ -59,10 +59,41 @@ class DecideTest(unittest.TestCase):
         self.assertFalse(decision.cut)
 
     def test_release_merge_cuts_next_tag_with_packages(self) -> None:
-        decision = rt.decide([release_pull()], SHA, BUMPED, ["v0.8.0"], 0)
+        decision = rt.decide([release_pull()], SHA, BUMPED, [("v0.8.0", "c" * 40)], 0)
         self.assertTrue(decision.cut)
         self.assertEqual(decision.tag, "v0.9.0")
         self.assertEqual(decision.packages, BUMPED)
+
+    def test_run_twice_on_one_commit_cuts_one_tag(self) -> None:
+        tags: list[tuple[str, str]] = [("v0.8.0", "c" * 40)]
+        first = rt.decide([release_pull()], SHA, BUMPED, tags, 0)
+        self.assertTrue(first.cut)
+        tags.append((first.tag, SHA))  # the first run's tag now exists on SHA
+        second = rt.decide([release_pull()], SHA, BUMPED, tags, 0)
+        self.assertFalse(second.cut)
+        self.assertIn(first.tag, second.reason)
+        self.assertEqual([name for name, _ in tags], ["v0.8.0", "v0.9.0"])
+
+    def test_tag_on_another_commit_does_not_block_the_next_release(self) -> None:
+        decision = rt.decide([release_pull()], SHA, BUMPED, [("v0.9.0", "d" * 40)], 0)
+        self.assertEqual(decision.tag, "v0.10.0")
+
+    def test_existing_tags_reads_annotated_tags_through_to_their_commit(self) -> None:
+        from unittest import mock
+
+        answers = {
+            "repos/R/git/matching-refs/tags/v": [
+                {"ref": "refs/tags/v0.9.0", "object": {"type": "tag", "sha": "t" * 40}},
+                {"ref": "refs/tags/v0.8.0", "object": {"type": "commit", "sha": "c" * 40}},
+            ],
+            "repos/R/git/tags/" + "t" * 40: {"object": {"type": "commit", "sha": SHA}},
+        }
+
+        def fake(method: str, endpoint: str, fields: dict[str, str]) -> object:
+            return answers[endpoint]
+
+        with mock.patch.object(rt, "gh_api", side_effect=fake):
+            self.assertEqual(rt.existing_tags("R"), [("v0.9.0", SHA), ("v0.8.0", "c" * 40)])
 
     def test_pending_changeset_refuses(self) -> None:
         with self.assertRaises(rt.ReleaseError):
