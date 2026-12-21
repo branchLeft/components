@@ -73,21 +73,24 @@ describe('AccordionItem toggling', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it('follows the `open` prop when the parent accepts the change', () => {
+  it('hands the parent a value it can store and pass back as `open`', () => {
     function Controlled(): React.JSX.Element {
       const [open, setOpen] = React.useState<boolean>(false);
       return (
-        <AccordionItem summary="Title" open={open} onOpenChange={setOpen}>
+        <AccordionItem summary="Title" open={open} onOpenChange={setOpen} data-parent-open={open}>
           Body
         </AccordionItem>
       );
     }
     const details = mount(<Controlled />);
+    expect(details.getAttribute('data-parent-open')).toBe('false');
 
     nativeToggle(details, true);
+    expect(details.getAttribute('data-parent-open')).toBe('true');
     expect(details.hasAttribute('open')).toBe(true);
 
     nativeToggle(details, false);
+    expect(details.getAttribute('data-parent-open')).toBe('false');
     expect(details.hasAttribute('open')).toBe(false);
   });
 
