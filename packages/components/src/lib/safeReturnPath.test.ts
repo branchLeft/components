@@ -195,3 +195,30 @@ describe('safeReturnPath — property fuzz', () => {
     }
   });
 });
+
+describe('safeReturnPath checks that only the parsed result can fail', () => {
+  // Both origins parse, and a path resolved against them compares as same-origin (a `file:` origin
+  // serialises as "null" on both sides), so neither is caught by the parse or the origin comparison.
+  it.each(['ftp://files.example.com', 'file:///srv/www/'])(
+    'returns "/" for a same-origin path when the origin %s is not http(s)',
+    (origin) => {
+      expect(safeReturnPath('/account', origin)).toBe('/');
+    }
+  );
+
+  it('returns "/" when percent-encoding grows a value under the cap to one over it', () => {
+    const value = '/' + 'é'.repeat(400);
+    expect(value.length).toBeLessThan(2048);
+    expect(new URL(value, ORIGIN).pathname.length).toBeGreaterThan(2048);
+
+    expect(safeReturnPath(value, ORIGIN)).toBe('/');
+  });
+
+  it('returns the percent-encoded form when it still fits the cap', () => {
+    expect(safeReturnPath('/' + 'é'.repeat(300), ORIGIN)).toBe('/' + '%C3%A9'.repeat(300));
+  });
+
+  it('returns control characters percent-encoded, never raw', () => {
+    expect(safeReturnPath('/a\u0001b?c=\u007f#\u001fd', ORIGIN)).toBe('/a%01b?c=%7F#%1Fd');
+  });
+});
