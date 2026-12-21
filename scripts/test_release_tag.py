@@ -106,7 +106,7 @@ class DecideTest(unittest.TestCase):
 
 class AppTaggerTest(unittest.TestCase):
     def test_app_identity_is_accepted(self) -> None:
-        tagger = {"name": rt.APP_TAGGER_NAME, "email": "1+branchleft-release[bot]@users.noreply.github.com"}
+        tagger = {"name": "branchleft-release[bot]", "email": "1+branchleft-release[bot]@users.noreply.github.com"}
         self.assertTrue(rt.app_tagger(tagger))
 
     def test_other_identity_is_refused(self) -> None:
