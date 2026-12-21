@@ -14,13 +14,13 @@ A pnpm workspace publishing three packages to [GitHub Packages](https://github.c
 #   @branchleft:registry=https://npm.pkg.github.com
 #   //npm.pkg.github.com/:_authToken=YOUR_GITHUB_PAT
 
-pnpm add @branchleft/components framer-motion@^13.0.0 lucide-react@^1.70.0
+pnpm add @branchleft/components framer-motion@^14.14.0 lucide-react@^1.90.0
 pnpm add @branchleft/brand-branchleft   # if you use the branchLeft mark/tokens
 pnpm add @branchleft/brand-publicpress  # if you use the PublicPress mark/tokens
 ```
 
-Peer deps (each package): `react` and `react-dom` >= 18.
-`@branchleft/components` also peers on `framer-motion` (^13.0.0) and `lucide-react` (^1.70.0): install them alongside it. They are not bundled into the package.
+Peer deps (each package): `react` and `react-dom` `^18.2.0 || ^19.0.0`.
+`@branchleft/components` also peers on `framer-motion` (`^13.0.0 || ^14.0.0`) and `lucide-react` (`^1.90.0`): install them alongside it. They are not bundled into the package.
 
 ## Usage
 
@@ -413,7 +413,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Release
 
-See [RELEASING.md](RELEASING.md) — Changesets tracks each package's version; a signed tag push triggers CI to publish whichever packages changed.
+See [RELEASING.md](RELEASING.md) — Changesets tracks each package's version; merging the release pull request makes CI cut a `vX.Y.Z` tag, which publishes whichever packages changed.
 
 ## License
 

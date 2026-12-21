@@ -10,13 +10,13 @@ This is a pnpm workspace publishing three independently versioned packages — `
 2. Commit the generated `.changeset/*.md` file(s) alongside the change, in the same PR.
    `scripts/changeset_gate.py` fails a PR that changes a released package without adding a changeset.
    For a change that should not release, `pnpm changeset --empty` is the explicit marker.
-   The gate runs in CI once its workflow step is merged.
-3. Once ready to cut a release, a maintainer runs `pnpm version-packages` on `main`. This consumes every pending changeset, bumps each affected package's `version` in `package.json`, writes its `CHANGELOG.md`, and updates any internal `workspace:^` dependant. Commit the result.
-4. Note which packages actually got a version bump from that run (`git diff` on the `package.json` files it touched) — you'll need that exact list for the tag message below.
+   The `changeset-gate` job in `.github/workflows/ci.yml` runs it on every pull request.
+3. On each push to `main` with pending changesets, `release.yml` runs `pnpm version-packages` and opens or updates a `chore: version packages` pull request; merging it consumes every pending changeset, bumps each affected package's `version` in `package.json`, writes its `CHANGELOG.md`, and updates any internal `workspace:^` dependant.
+4. CI writes the tag message from the bumped packages; a tag cut by hand must list the same `name@version` set.
 
 ### Peer ranges on a major bump
 
-The brand packages declare `@branchleft/components` as a peer dependency with a range capped below the next major (`>=0.4.0 <1.0.0` in `brand-branchleft`, `>=0.6.0 <1.0.0` in `brand-publicpress`). When a `major` changeset for `@branchleft/components` is versioned, Changesets bumps each brand package to major and rewrites its peer range to `>=<new version> <<next major>`, so `>=1.0.0 <2.0.0` after the 1.0.0 bump. The range keeps an upper bound; it does not become open-ended. A later components major will leave that range and force another brand major bump. `.changeset/config.json` sets `onlyUpdatePeerDependentsWhenOutOfRange`, so a brand package moves only when the new version falls outside its current range; `scripts/peer-bump-safety.test.mjs` checks the bump types for a components minor and major, not the rewritten range text.
+The brand packages declare `@branchleft/components` as a peer dependency with a range capped below the next major (currently `>=1.0.0 <2.0.0` in both). When a `major` changeset for `@branchleft/components` is versioned, Changesets bumps each brand package to major and rewrites its peer range to `>=<new version> <<next major>`, so `>=1.0.0 <2.0.0` after the 1.0.0 bump. The range keeps an upper bound; it does not become open-ended. A later components major will leave that range and force another brand major bump. `.changeset/config.json` sets `onlyUpdatePeerDependentsWhenOutOfRange`, so a brand package moves only when the new version falls outside its current range; `scripts/peer-bump-safety.test.mjs` checks the bump types for a components minor and major, not the rewritten range text.
 
 ## Publishing
 
@@ -61,9 +61,9 @@ gh release create vX.Y.Z --verify-tag
 
 On a tag push:
 
-1. Asserts the tag is a signed, annotated tag, and that CI passed for the tagged commit.
+1. Asserts the tag is annotated and either signed or App-created on a verified commit on `main`, and that CI passed for the tagged commit.
 2. Runs `scripts/release-plan.mjs` (via `pnpm release-plan`), which checks every workspace package's current `package.json` version against the registry to compute which ones aren't there yet, compares that set against the tag message's `name@version` lines, and fails if they don't match exactly. It also writes the release plan to the run's job summary. A registry lookup failure fails the job rather than silently skipping a package.
 3. Builds every workspace package, in dependency order (`pnpm -r build`) — always, even a package this run isn't about to publish, because the brand packages' own build needs `@branchleft/components`'s `dist/` to exist regardless of whether that package itself is being published this time.
-4. Publishes with the standard tool, `pnpm -r publish --no-git-checks`, which already skips a package whose current version is already on the registry and already runs in dependency order.
+4. Packs one tarball per package the plan approved, attests each, then publishes those tarballs with `pnpm publish <tarball> --no-git-checks`, components first, and nothing else.
 
 Don't run `pnpm publish`, `pnpm -r publish` or `pnpm release-plan` locally — publishing is CI-only, triggered by the tag.

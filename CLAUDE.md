@@ -7,7 +7,7 @@ branchLeft-internal: cross-repo standards (Node/nvm, non-interactive commands, p
 ## Stack
 
 - **Runtime/Package manager:** Node.js, pnpm workspace (`packages/*`)
-- **Framework:** React 18 + TypeScript
+- **Framework:** React 18 or 19 + TypeScript (peer range `^18.2.0 || ^19.0.0`)
 - **Build:** Vite (library mode, per package) — each package outputs ESM + CJS to its own `dist/`
 - **Dev environment:** Storybook 8 — one instance at the repo root covers all three packages
 - **Tests:** Vitest + jsdom
@@ -44,13 +44,13 @@ To verify Storybook output non-interactively, use `pnpm build:storybook` — nev
 
 - Components live flat under each package's `src/components/` — no per-component subdirectories. Each component is `ComponentName.tsx`, colocated with `ComponentName.test.tsx` and `ComponentName.stories.tsx` (plus `ComponentName.css` for the styled exceptions below).
 - Export everything public through the package's `src/index.ts`.
-- No default exports.
+- Components, hooks, lib and token modules use named exports only; `*.stories.tsx` files keep the default export Storybook requires.
 
 ### Styling
 
 - Components must be unstyled or accept a `className` prop — consumers apply their own styles.
 - Do not import CSS that would leak into the consumer's bundle unless explicitly exported via `dist/index.css`.
-- **`@branchleft/components` stays style-agnostic** — the brand-neutral package ships no brand's tokens, marks or stylesheet, so any consumer can theme it. **The brand packages are where a brand's own look lives**: `@branchleft/brand-branchleft` carries `branchLeftTokens` and (once written) the branchLeft stylesheet; `@branchleft/brand-publicpress` carries `publicPressTokens`. A component belongs in `@branchleft/components` only if it makes no assumption about which brand is using it.
+- **`@branchleft/components` stays style-agnostic** — the brand-neutral package ships no brand's tokens, marks or stylesheet, so any consumer can theme it. **The brand packages are where a brand's own look lives**: `@branchleft/brand-branchleft` carries `branchLeftTokens` and the branchLeft stylesheet (`./css`); `@branchleft/brand-publicpress` carries `publicPressTokens`. A component belongs in `@branchleft/components` only if it makes no assumption about which brand is using it.
 - **Exception — components whose layout/spacing can't reasonably be left to every consumer** (currently `ValuesCloud`, `SectionHeading`, and `AccordionItem`, all in `@branchleft/components`) may ship real, structural CSS via that package's `./css` export subpath:
   - Source CSS lives colocated as `ComponentName.css` next to the component. Register it in `src/styles.ts` (a CSS-only build entry, kept separate from `src/index.ts` so importing the JS API never pulls in styles as a side effect) — see that package's `vite.config.ts` for how that's wired to `dist/index.css`.
   - Every colour/font value must read from a `--bl-*` custom property with a fallback (e.g. `var(--bl-color-bg, #fff)`), never a hardcoded design-system token — this is still meant to be themable, just not layout-agnostic.
@@ -73,7 +73,7 @@ Publishing is handled by CI — do not run `pnpm publish`, `pnpm -r publish` or 
 
 ### Release flow
 
-See [RELEASING.md](RELEASING.md) for the full flow: a Changesets bump per package, then pushing a signed `v*.*.*` tag once CI is green on `main`. `.github/workflows/publish.yml` triggers on that tag and publishes whichever workspace packages' current versions aren't already on the registry — never all three unconditionally.
+See [RELEASING.md](RELEASING.md) for the full flow: a Changesets bump per package, then merging the release pull request: once CI passes on its merge commit, CI cuts the `vX.Y.Z` tag. `.github/workflows/publish.yml` runs on any `v*.*.*` tag push and publishes only the packages its tag message lists — never all three unconditionally.
 
 ### Notes
 
