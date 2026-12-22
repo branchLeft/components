@@ -16,15 +16,14 @@ pnpm install --frozen-lockfile
 
 ## Checks CI runs on every PR
 
-These are exactly what [.github/workflows/ci.yml](.github/workflows/ci.yml) runs, fanning out across all three packages under `packages/`:
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs the pre-commit hooks (Prettier and ESLint, with Vitest skipped), then the commands below, fanning out across all three packages under `packages/`. It also runs the Python tests for the release workflow and the Storybook accessibility check, and a separate `changeset-gate` job runs on pull requests.
 
 ```bash
-pnpm format:check
-pnpm lint
 pnpm type-check
 pnpm test:unit
 pnpm test:scripts   # the publish-selection logic under scripts/
 pnpm build
+pnpm build:storybook
 ```
 
 ## Pre-commit hooks
@@ -44,4 +43,4 @@ See [CLAUDE.md](CLAUDE.md) for authorship conventions (file layout, styling boun
 
 ## Publishing
 
-Don't run `pnpm publish` locally — releases are triggered by pushing a `v*.*.*` tag on `main` and handled entirely by CI. See [README.md](README.md#release).
+Don't run `pnpm publish` locally — releases are cut by CI when a release pull request merges to `main`. See [README.md](README.md#release).

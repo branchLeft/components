@@ -14,8 +14,7 @@ copied alongside it. Filenames aren't content-hashed — a font's bytes
 never change between releases — so an unrelated colour/spacing tweak
 only touches the stylesheet, never re-fetches untouched font bytes.
 
-The font bytes come from the npm font packages the brand package declares
-(never from a committed copy), resolved through Node's module resolution.
+Each font's bytes come from the npm font package its brand package declares, or from a vendored copy when `source` is an absolute path, which brand-branchleft uses for all four families.
 Every family is SIL OFL 1.1: its package's LICENSE (or LICENSE.txt) ships alongside the woff2
 it covers, as dist/fonts/<Family>/OFL.txt. The licence list is derived from
 `fonts`, so a new family can't be added to one list and forgotten in the
