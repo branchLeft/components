@@ -3,6 +3,10 @@
   "private": true,
   "description": "Private build-time helper shared by the brand packages' vite configs. Not published.",
   "type": "module",
+  "scripts": {
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run"
+  },
   "devDependencies": {
     "vite": "^6.4.3"
   }
