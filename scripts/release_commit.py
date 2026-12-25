@@ -46,6 +46,11 @@ class Change:
     blob: str | None  # None for a deletion
 
 
+# `--no-abbrev` matters: raw diff output abbreviates blob ids to 7 characters by
+# default, and the blob upload checks GitHub's full id against the one it sent.
+RAW_DIFF_ARGS = ("diff", "--cached", "--no-renames", "--no-abbrev", "--raw", "-z", "HEAD")
+
+
 def parse_raw_diff(raw: bytes) -> list[Change]:
     """Parse `git diff --cached --no-renames --raw -z` output into changes.
 
@@ -133,7 +138,7 @@ def git(repo_dir: str, *args: str) -> bytes:
 def local_changes(repo_dir: str) -> tuple[list[Change], str]:
     """Stage everything, then return the changes against HEAD and the local tree id."""
     git(repo_dir, "add", "-A")
-    changes = parse_raw_diff(git(repo_dir, "diff", "--cached", "--no-renames", "--raw", "-z", "HEAD"))
+    changes = parse_raw_diff(git(repo_dir, *RAW_DIFF_ARGS))
     tree = git(repo_dir, "write-tree").decode("ascii").strip()
     return changes, tree
 
