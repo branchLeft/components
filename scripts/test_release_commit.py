@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from release_commit import (  # noqa: E402
+    RAW_DIFF_ARGS,
     Change,
     ReleaseCommitError,
     check_made_commit,
@@ -53,6 +54,14 @@ class ParseRawDiffTest(unittest.TestCase):
     def test_symlink_is_kept(self) -> None:
         raw = record("000000", "120000", BLOB_A, "A", "link")
         self.assertEqual(parse_raw_diff(raw), [Change("link", "120000", BLOB_A)])
+
+
+class RawDiffArgsTest(unittest.TestCase):
+    def test_blob_ids_are_not_abbreviated(self) -> None:
+        self.assertIn("--no-abbrev", RAW_DIFF_ARGS)
+
+    def test_no_abbrev_is_before_the_refs(self) -> None:
+        self.assertEqual(RAW_DIFF_ARGS[-1], "HEAD")
 
 
 class PayloadTest(unittest.TestCase):
