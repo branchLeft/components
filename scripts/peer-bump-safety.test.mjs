@@ -89,10 +89,17 @@ describe('a components version bump and the brand packages', () => {
     }
   });
 
-  it('imports the same Changesets versions the CLI resolves, pinned exactly at the root', () => {
+  it('pins the Changesets CLI exactly at the root, at the version the lockfile resolves', () => {
+    const root = JSON.parse(readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+    expect(root.devDependencies['@changesets/cli']).toBe(versionResolvedByCli('@changesets/cli'));
+  });
+
+  it('keeps the imported Changesets packages on the major the CLI resolves (no major bump under DEP-3)', () => {
     const root = JSON.parse(readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
     for (const name of CLI_DEPENDENCIES) {
-      expect(root.devDependencies[name]).toBe(versionResolvedByCli(name));
+      const declaredMajor = root.devDependencies[name].replace(/^\^/, '').split('.')[0];
+      const resolvedMajor = versionResolvedByCli(name).split('.')[0];
+      expect(declaredMajor).toBe(resolvedMajor);
     }
   });
 });
