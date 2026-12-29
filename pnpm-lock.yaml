@@ -21,7 +21,7 @@ importers:
         specifier: ^6.0.10
         version: 6.0.10
       '@changesets/cli':
-        specifier: ^3.0.3
+        specifier: 3.1.0
         version: 3.1.0
       '@changesets/config':
         specifier: ^3.1.4
