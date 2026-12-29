@@ -114,8 +114,8 @@ describe('the attestation verify job in ci.yml', () => {
 
   it('goes red when the job gains a write permission', () => {
     const widened = real.replace(
-      `  ${JOB}:\n    name: Verify package attestations\n    runs-on: ubuntu-latest\n    # The run's own token reads the private registry (\`packages: read\`), as the\n    # install steps above do. Nothing here writes or needs a secret.\n    permissions:\n      contents: read\n      packages: read\n`,
-      `  ${JOB}:\n    name: Verify package attestations\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      packages: write\n`
+      `  ${JOB}:\n    name: Verify package attestations\n    runs-on: ubuntu-24.04\n    # The run's own token reads the private registry (\`packages: read\`), as the\n    # install steps above do. Nothing here writes or needs a secret.\n    permissions:\n      contents: read\n      packages: read\n`,
+      `  ${JOB}:\n    name: Verify package attestations\n    runs-on: ubuntu-24.04\n    permissions:\n      contents: read\n      packages: write\n`
     );
     expect(widened).not.toEqual(real);
     expect(problemsWith(widened).join('\n')).toContain('permissions are');
@@ -136,8 +136,8 @@ describe('the attestation verify job in ci.yml', () => {
     );
     expect(problemsWith(narrowed).join('\n')).toContain('narrows the scan root');
     const skippable = real.replace(
-      '    runs-on: ubuntu-latest\n    # The run',
-      "    runs-on: ubuntu-latest\n    if: github.event_name == 'push'\n    # The run"
+      '    runs-on: ubuntu-24.04\n    # The run',
+      "    runs-on: ubuntu-24.04\n    if: github.event_name == 'push'\n    # The run"
     );
     expect(problemsWith(skippable).join('\n')).toContain('can be skipped');
   });
