@@ -4,11 +4,22 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import assembleReleasePlan from '@changesets/assemble-release-plan';
 import { parse as parseChangesetsConfig } from '@changesets/config';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// The two Changesets packages this test imports are pinned exactly at the
+// versions @changesets/cli resolves. The config's experimental option is read
+// by both, so a caret range here could drift from the CLI's copy.
+const CLI_DEPENDENCIES = ['@changesets/assemble-release-plan', '@changesets/config'];
+
+function versionResolvedByCli(name) {
+  const cliRequire = createRequire(path.join(rootDir, 'node_modules/@changesets/cli/package.json'));
+  return JSON.parse(readFileSync(cliRequire.resolve(`${name}/package.json`), 'utf8')).version;
+}
 
 function readPackageJson(dir) {
   return JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8'));
@@ -75,6 +86,13 @@ describe('a components version bump and the brand packages', () => {
     for (const name of BRAND_PACKAGES) {
       const release = plan.releases.find((r) => r.name === name);
       expect(release?.type).toBe('major');
+    }
+  });
+
+  it('imports the same Changesets versions the CLI resolves, pinned exactly at the root', () => {
+    const root = JSON.parse(readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+    for (const name of CLI_DEPENDENCIES) {
+      expect(root.devDependencies[name]).toBe(versionResolvedByCli(name));
     }
   });
 });
