@@ -19,6 +19,10 @@ jobs:
   ci:
     name: Lint, Format & Test
     runs-on: ubuntu-latest
+    # Runs only when the changeset gate passed or was skipped (a push to main
+    # has no gate). A failed gate skips this job; the aggregate job below goes red.
+    needs: [changeset-gate]
+    if: ${{ always() && needs.changeset-gate.result != 'failure' && needs.changeset-gate.result != 'cancelled' }}
     # Observed 172-251s (median 199s) over the 12 successful runs since the
     # Storybook accessibility check visits pages four at a time. The Playwright
     # install is inside the setup composite, which takes no step timeout, so the job
@@ -123,6 +127,10 @@ jobs:
   verify-package-attestations:
     name: Verify package attestations
     runs-on: ubuntu-latest
+    # Runs only when the changeset gate passed or was skipped (a push to main
+    # has no gate). A failed gate skips this job; the aggregate job below goes red.
+    needs: [changeset-gate]
+    if: ${{ always() && needs.changeset-gate.result != 'failure' && needs.changeset-gate.result != 'cancelled' }}
     # The run's own token reads the private registry (`packages: read`), as the
     # install steps above do. Nothing here writes or needs a secret.
     permissions:
@@ -139,6 +147,30 @@ jobs:
 
       - name: Verify locked @branchleft packages
         uses: branchLeft/github-workflows/.github/actions/verify-package-attestations@97d842affb6ca6a556cc727d1a56dcac15db76af # v1.3.4
+
+  # Always reports, so the required check is never left pending or skipped.
+  # It fails when the changeset gate or a job behind it failed or was cancelled;
+  # a skipped job (a failed gate, or a push with no gate) is not a failure.
+  ci-required:
+    name: CI required checks
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [changeset-gate, ci, verify-package-attestations]
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      GATE: ${{ needs.changeset-gate.result }}
+      CI: ${{ needs.ci.result }}
+      ATTEST: ${{ needs.verify-package-attestations.result }}
+    steps:
+      - name: Fail on any red or cancelled job
+        run: |
+          for result in "$GATE" "$CI" "$ATTEST"; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "A required job ended as: $result"; exit 1 ;;
+            esac
+          done
 
   deploy-storybook:
     name: Deploy Storybook to GitHub Pages
