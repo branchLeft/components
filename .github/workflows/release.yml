@@ -160,6 +160,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Two commits, so the merge commit's parent is present; a shallow
+          # clone of one commit cannot cut the tag.
+          fetch-depth: 2
           persist-credentials: false
 
       # Without the App's variable and secret there is no token to cut with.
