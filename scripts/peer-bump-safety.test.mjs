@@ -15,7 +15,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // node_modules and finds the root copies, which is the bug this avoids.
 const CLI_DEPENDENCIES = ['@changesets/assemble-release-plan', '@changesets/config'];
 const cliRequire = createRequire(
-  realpathSync(path.join(rootDir, 'node_modules/@changesets/cli/package.json')),
+  realpathSync(path.join(rootDir, 'node_modules/@changesets/cli/package.json'))
 );
 
 function cliEntryFor(name) {
@@ -27,7 +27,8 @@ function cliPackageDirFor(name) {
 }
 
 function versionResolvedByCli(name) {
-  return JSON.parse(readFileSync(path.join(cliPackageDirFor(name), 'package.json'), 'utf8')).version;
+  return JSON.parse(readFileSync(path.join(cliPackageDirFor(name), 'package.json'), 'utf8'))
+    .version;
 }
 
 const assembleModule = await import(
