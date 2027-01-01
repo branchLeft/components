@@ -232,7 +232,7 @@ class MainEndToEndTest(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    def write(self, rel: str, data: dict[str, str]) -> None:
+    def write(self, rel: str, data: dict[str, object]) -> None:
         self.write_text(rel, json.dumps(data))
 
     def commit(self, message: str) -> None:
@@ -256,7 +256,7 @@ class MainEndToEndTest(unittest.TestCase):
         finally:
             gate.__file__ = original
 
-    def release_diff(self, manifest: dict[str, str] | None = None) -> None:
+    def release_diff(self, manifest: dict[str, object] | None = None) -> None:
         manifest = manifest or {"name": "@b/c", "version": "0.10.0"}
         self.write("packages/components/package.json", manifest)
         self.write_text("packages/components/CHANGELOG.md", "# changes\n")
