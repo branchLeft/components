@@ -1,0 +1,13 @@
+{
+  // Node-executed build tooling, so the same options as the brand packages'
+  // tsconfig.node.json, whose vite configs import this source.
+  "extends": "@branchleft/tsconfig/strict-1.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "types": ["node"]
+  },
+  "include": ["src", "vitest.config.ts"],
+  "exclude": ["node_modules"]
+}
