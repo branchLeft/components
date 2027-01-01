@@ -1,22 +1,27 @@
-// Checks the README's recommended cascade-layer order is consistent.
+// Checks the usage guide's recommended cascade-layer order is consistent.
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const README_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'README.md');
+const DOC_PATH = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'docs',
+  'usage.md'
+);
 
-/** Layer names, in order, from the README's recommended `@layer` statement in a css block. */
+/** Layer names, in order, from the usage guide's recommended `@layer` statement in a css block. */
 function readRecommendedOrder() {
-  const readme = fs.readFileSync(README_PATH, 'utf8');
+  const doc = fs.readFileSync(DOC_PATH, 'utf8');
   // Match by name membership, not prefix: Tailwind's bare `@layer theme, ...`
   // line must not be mistaken for the recommended statement.
-  const candidates = readme.match(/@layer\s+theme,[^;]*;/g) ?? [];
+  const candidates = doc.match(/@layer\s+theme,[^;]*;/g) ?? [];
   const statement = candidates.find(
     (line) => line.includes('branchleft-base') && line.includes('branchleft-components')
   );
   if (!statement) {
-    throw new Error("Could not find the README's recommended @layer statement");
+    throw new Error("Could not find the usage guide's recommended @layer statement");
   }
   return statement
     .replace(/^@layer\s+/, '')
@@ -25,7 +30,7 @@ function readRecommendedOrder() {
     .map((name) => name.trim());
 }
 
-describe('README recommended @layer order', () => {
+describe('Recommended @layer order', () => {
   it('lists branchleft-base before base, and base before branchleft-components', () => {
     const order = readRecommendedOrder();
     const baseIndex = order.indexOf('branchleft-base');

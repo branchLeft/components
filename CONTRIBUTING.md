@@ -43,4 +43,4 @@ See [CLAUDE.md](CLAUDE.md) for authorship conventions (file layout, styling boun
 
 ## Publishing
 
-Don't run `pnpm publish` locally — releases are cut by CI when a release pull request merges to `main`. See [README.md](README.md#release).
+Don't run `pnpm publish` locally — releases are cut by CI when a release pull request merges to `main`. See [the usage guide](docs/usage.md#release).
