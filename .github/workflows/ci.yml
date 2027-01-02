@@ -18,7 +18,7 @@ permissions:
 jobs:
   ci:
     name: Lint, Format & Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Observed 172-251s (median 199s) over the 12 successful runs since the
     # Storybook accessibility check visits pages four at a time. The Playwright
     # install is inside the setup composite, which takes no step timeout, so the job
@@ -89,7 +89,7 @@ jobs:
     name: Changeset gate
     # Pull requests only: it compares the PR against its base branch.
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     timeout-minutes: 5
@@ -122,7 +122,7 @@ jobs:
 
   verify-package-attestations:
     name: Verify package attestations
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # The run's own token reads the private registry (`packages: read`), as the
     # install steps above do. Nothing here writes or needs a secret.
     permissions:
@@ -142,7 +142,7 @@ jobs:
 
   deploy-storybook:
     name: Deploy Storybook to GitHub Pages
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [ci]
     if: github.ref == 'refs/heads/main'
     # Job-level permissions replace the workflow-level block entirely, so

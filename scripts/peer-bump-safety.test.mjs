@@ -2,13 +2,41 @@
 // Uses the Changesets functions the CLI calls.
 
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import assembleReleasePlan from '@changesets/assemble-release-plan';
-import { parse as parseChangesetsConfig } from '@changesets/config';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// The two Changesets packages this test imports are the copies @changesets/cli
+// resolves, not the root's copies. The root's node_modules symlink must be
+// realpath'd first: createRequire on the symlink path searches the root's
+// node_modules and finds the root copies, which is the bug this avoids.
+const CLI_DEPENDENCIES = ['@changesets/assemble-release-plan', '@changesets/config'];
+const cliRequire = createRequire(
+  realpathSync(path.join(rootDir, 'node_modules/@changesets/cli/package.json'))
+);
+
+function cliEntryFor(name) {
+  return realpathSync(cliRequire.resolve(name));
+}
+
+function cliPackageDirFor(name) {
+  return path.dirname(realpathSync(cliRequire.resolve(`${name}/package.json`)));
+}
+
+function versionResolvedByCli(name) {
+  return JSON.parse(readFileSync(path.join(cliPackageDirFor(name), 'package.json'), 'utf8'))
+    .version;
+}
+
+const assembleModule = await import(
+  pathToFileURL(cliEntryFor('@changesets/assemble-release-plan')).href
+);
+const configModule = await import(pathToFileURL(cliEntryFor('@changesets/config')).href);
+const assembleReleasePlan = assembleModule.default;
+const parseChangesetsConfig = configModule.parse;
 
 function readPackageJson(dir) {
   return JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8'));
@@ -75,6 +103,18 @@ describe('a components version bump and the brand packages', () => {
     for (const name of BRAND_PACKAGES) {
       const release = plan.releases.find((r) => r.name === name);
       expect(release?.type).toBe('major');
+    }
+  });
+
+  it('pins the Changesets CLI exactly at the root, at the version the lockfile resolves', () => {
+    const root = JSON.parse(readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+    expect(root.devDependencies['@changesets/cli']).toBe(versionResolvedByCli('@changesets/cli'));
+  });
+
+  it('runs the release plan from the CLI-resolved copies, not the root copies', () => {
+    for (const name of CLI_DEPENDENCIES) {
+      const cliDir = cliPackageDirFor(name);
+      expect(cliEntryFor(name).startsWith(cliDir + path.sep)).toBe(true);
     }
   });
 });
