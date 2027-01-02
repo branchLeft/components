@@ -1,5 +1,11 @@
 # @branchleft/components
 
+## 1.0.1
+
+### Patch Changes
+
+- 680b2c7: Dev-dependency bumps only (Dependabot group: prettier, typescript-eslint, lucide-react, jsdom and others). No runtime or public API change. The manifest test now expects the new lucide-react range.
+
 ## 1.0.0
 
 ### Major Changes
