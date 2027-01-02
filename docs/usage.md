@@ -182,8 +182,8 @@ wordmark`, etc.) unlayered in your build instead of relying on this order
 Layer-priority claims in this file are checked against a real build, not
 asserted from the spec text alone: `packages/brand-branchleft/src/styles/
 branchleft.layers.test.ts` asserts the built CSS uses flat (undotted)
-layer names and that every class-based rule lives in the higher-priority
-one. Proving the FULL claim — that a real Tailwind v4 app's own `h1` rule
+layer names and that `.bl-wordmark`, `.bl-wordmark--hero` and `.bl-form-error`
+live in the higher-priority one. Proving the FULL claim — that a real Tailwind v4 app's own `h1` rule
 beats this package's element default, while this package's component class
 still beats that same `h1` rule — needs a real Tailwind compile and a real
 browser's computed styles; CSS Cascade Layers priority is not something
