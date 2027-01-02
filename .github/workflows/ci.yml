@@ -19,6 +19,10 @@ jobs:
   ci:
     name: Lint, Format & Test
     runs-on: ubuntu-latest
+    # Runs only when the changeset gate passed or was skipped (a push to main
+    # has no gate). A failed gate skips this job; the aggregate job below goes red.
+    needs: [changeset-gate]
+    if: ${{ always() && needs.changeset-gate.result != 'failure' && needs.changeset-gate.result != 'cancelled' }}
     # Observed 172-251s (median 199s) over the 12 successful runs since the
     # Storybook accessibility check visits pages four at a time. The Playwright
     # install is inside the setup composite, which takes no step timeout, so the job
@@ -123,6 +127,10 @@ jobs:
   verify-package-attestations:
     name: Verify package attestations
     runs-on: ubuntu-latest
+    # Runs only when the changeset gate passed or was skipped (a push to main
+    # has no gate). A failed gate skips this job; the aggregate job below goes red.
+    needs: [changeset-gate]
+    if: ${{ always() && needs.changeset-gate.result != 'failure' && needs.changeset-gate.result != 'cancelled' }}
     # The run's own token reads the private registry (`packages: read`), as the
     # install steps above do. Nothing here writes or needs a secret.
     permissions:
@@ -140,11 +148,42 @@ jobs:
       - name: Verify locked @branchleft packages
         uses: branchLeft/github-workflows/.github/actions/verify-package-attestations@97d842affb6ca6a556cc727d1a56dcac15db76af # v1.3.4
 
+  # Always reports, so the required check is never left pending or skipped.
+  # Lint and attestations must succeed on every event. The changeset gate must
+  # succeed on a pull request; it is skipped only on a push, where it does not run.
+  # A failed gate skips the jobs behind it, so a skip is a pass only for the gate on
+  # a push. Any other skip, failure or cancellation fails this check.
+  ci-required:
+    name: CI required checks
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [changeset-gate, ci, verify-package-attestations]
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      EVENT: ${{ github.event_name }}
+      GATE: ${{ needs.changeset-gate.result }}
+      CI: ${{ needs.ci.result }}
+      ATTEST: ${{ needs.verify-package-attestations.result }}
+    steps:
+      - name: Fail on any red, cancelled or skipped-when-required job
+        run: |
+          if [ "$CI" != "success" ] || [ "$ATTEST" != "success" ]; then
+            echo "A required job ended as: ci=$CI attestations=$ATTEST"; exit 1
+          fi
+          case "$GATE:$EVENT" in
+            success:*) ;;
+            skipped:push) ;;
+            *) echo "The changeset gate ended as: $GATE on $EVENT"; exit 1 ;;
+          esac
+
   deploy-storybook:
     name: Deploy Storybook to GitHub Pages
     runs-on: ubuntu-latest
     needs: [ci]
-    if: github.ref == 'refs/heads/main'
+    # `needs: [ci]` is skipped-by-default when changeset-gate is skipped on a push, so the
+    # implicit success() is false. Name the status function and the ci result explicitly.
+    if: ${{ !cancelled() && needs.ci.result == 'success' && github.ref == 'refs/heads/main' }}
     # Job-level permissions replace the workflow-level block entirely, so
     # `packages: read` is restated alongside the scopes actually being added.
     permissions:
